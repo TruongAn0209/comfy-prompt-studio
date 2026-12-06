@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile
+        run: python -m py_compile app.py
+      - name: Validate JSON
+        run: for f in *.json; do python -m json.tool "$f" > /dev/null || exit 1; done
+      - name: Server starts
+        run: |
+          python - <<'PY'
+          import json; c = json.load(open("config.json")); c["port"] = 8799; c["host"] = "127.0.0.1"
+          json.dump(c, open("config.json", "w"))
+          PY
+          python app.py > server.log 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8799/api/styles > /dev/null && break; sleep 1; done
+          curl -sf http://127.0.0.1:8799/ > /dev/null
+          curl -sf http://127.0.0.1:8799/api/scenes > /dev/null
