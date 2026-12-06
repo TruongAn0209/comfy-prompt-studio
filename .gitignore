@@ -1,0 +1,9 @@
+output/
+__pycache__/
+*.pyc
+*.log
+projects/*.json
+refs/qwen_refs/*
+!refs/qwen_refs/.gitkeep
+config.local.json
+.claude/

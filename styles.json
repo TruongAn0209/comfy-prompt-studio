@@ -1,0 +1,154 @@
+{
+  "anima_turbo": {
+    "label": "Anima Turbo",
+    "desc": "Anima + 3 LoRA · 15 bước, phóng latent 1,5×, tinh chỉnh 4 bước.",
+    "engine": "anima",
+    "unet": "anima_turboV11.safetensors",
+    "clip": "qwen_3_06b_base.safetensors",
+    "vae": "qwen_image_vae.safetensors",
+    "loras": [
+      {
+        "name": "anima-base-1-masterpiece-v51.safetensors",
+        "strength": 1.0
+      },
+      {
+        "name": "Anima_NIJI_SWEET_SPOT_v5.safetensors",
+        "strength": 0.45
+      },
+      {
+        "name": "AnimaMythSmo0thL1nes.safetensors",
+        "strength": 0.85
+      }
+    ],
+    "steps": 15,
+    "cfg": 1.5,
+    "sampler": "euler_ancestral",
+    "scheduler": "beta",
+    "width": 720,
+    "height": 1280,
+    "prefix": "masterpiece, best quality, score_7, @NJSW33T, Smo0thL1nes, natural matte skin, visible pores, subtle imperfections",
+    "negative": "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration, photorealistic, 3d, extra fingers, extra limbs, fused bodies, floating anatomy, extra heads, bad anatomy, plastic skin, glossy skin, wet oiled skin, shiny latex, mirror, reflection, child, loli, teen",
+    "latent_upscale": 1.5,
+    "refine_steps": 4,
+    "refine_cfg": 1.0,
+    "refine_denoise": 0.4
+  },
+  "pony_v6": {
+    "label": "Pony Diffusion V6 XL",
+    "desc": "Pony V6 gốc · phong cách minh họa, 832 × 1216.",
+    "engine": "sdxl",
+    "ckpt": "ponyDiffusionV6XL_v6StartWithThisOne.safetensors",
+    "clip_skip": 2,
+    "freeu": false,
+    "steps": 25,
+    "cfg": 7.0,
+    "sampler": "euler_ancestral",
+    "scheduler": "normal",
+    "width": 832,
+    "height": 1216,
+    "prefix": "score_9, score_8_up, score_7_up, score_6_up, source_anime",
+    "negative": "score_4, score_3, score_2, score_1, worst quality, low quality, bad anatomy, bad hands, extra digits, jpeg artifacts, watermark, signature, text, logo, child, loli, teen, underage"
+  },
+  "qwen_image_21": {
+    "label": "Qwen Image 2.1 · Real",
+    "desc": "Qwen 2.1 Q5 · tạo và sửa ảnh, khóa danh tính theo thiết lập.",
+    "engine": "qwen_image21",
+    "unet": "qwen-image-2.1-Q5_K_M.gguf",
+    "clip": "qwen3vl_8b_int8_convrot.safetensors",
+    "vae": "qwen_image_2.1_vae_bf16.safetensors",
+    "steps": 30,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "width": 1024,
+    "height": 1024,
+    "resolution": 1024,
+    "qwen_edit_mode": "vae",
+    "qwen_quality_preset": "standard",
+    "qwen_presets": {
+      "standard": {
+        "steps": 30,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple"
+      },
+      "final": {
+        "steps": 40,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple"
+      }
+    },
+    "prefix": "",
+    "negative": "different person, different face, identity change, deformed face, blurry face, extra limbs, bad anatomy, censored, mosaic, child, loli, teen"
+  },
+  "qwen_image_21_viggle_turbo": {
+    "label": "Qwen 2.1 · Viggle Turbo",
+    "desc": "4 bước, ~25 giây. Hợp chân dung, nửa người; ảnh toàn thân dễ lỗi tay chân, nên dùng Qwen Real.",
+    "engine": "qwen_image21",
+    "unet": "qwen-image-2.1-viggle-turbo-Q4_K_M.gguf",
+    "clip": "qwen3vl_8b_int8_convrot.safetensors",
+    "vae": "qwen_image_2.1_vae_bf16.safetensors",
+    "steps": 4,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "width": 1024,
+    "height": 1024,
+    "resolution": 1024,
+    "qwen_quality_preset": "viggle_turbo",
+    "qwen_presets": {
+      "viggle_turbo": {
+        "steps": 4,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple"
+      }
+    },
+    "qwen_disable_default_refs": false,
+    "qwen_edit_mode": "vae",
+    "prefix": "",
+    "negative": "different person, different face, identity change, deformed face, blurry face, extra limbs, bad anatomy, censored, mosaic, child, loli, teen",
+    "qwen_disable_identity_lock": false,
+    "qwen_anchor_role": "face_identity",
+    "i2i_denoise_default": 0.35,
+    "i2i_denoise_after_scene": 0.48,
+    "i2i_after_scene_min_denoise": 0.48,
+    "qwen_anchor_min_denoise": 0.7
+  },
+  "qwen_nhanh_dep": {
+    "label": "Qwen nhanh đẹp",
+    "desc": "Qwen 2.1 Q5 + Lightning LoRA · 8 bước · ~15 giây · khung dọc 4:5 (896×1120).",
+    "engine": "qwen_image21",
+    "unet": "qwen-image-2.1-Q5_K_M.gguf",
+    "clip": "qwen3vl_8b_int8_convrot.safetensors",
+    "vae": "qwen_image_2.1_vae_bf16.safetensors",
+    "loras": [
+      {
+        "name": "qwen21_lightning_lightx2v.safetensors",
+        "strength": 0.8
+      }
+    ],
+    "steps": 8,
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "simple",
+    "width": 896,
+    "height": 1120,
+    "resolution": 1024,
+    "qwen_fixed_latent": true,
+    "qwen_quality_preset": "nhanh_dep",
+    "qwen_presets": {
+      "nhanh_dep": {
+        "steps": 8,
+        "cfg": 1.0,
+        "sampler": "euler",
+        "scheduler": "simple"
+      }
+    },
+    "qwen_edit_mode": "vae",
+    "qwen_disable_default_refs": true,
+    "prefix": "",
+    "negative": "child, underage, loli, teen"
+  }
+}

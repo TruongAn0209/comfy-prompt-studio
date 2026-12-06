@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <title>ComfyPromptStudio</title>
+  <style>
+    /* ===== Design tokens · "phòng tối": nền than chì, ánh đèn an toàn màu hổ phách ===== */
+    :root {
+      color-scheme: dark;
+      --bg: #14161c;
+      --bg-raise: #181b22;
+      --surface: #1c1f28;
+      --surface-2: #242834;
+      --sunken: #101217;
+      --mat: #0d0e12;
+      --line: #2b2f3b;
+      --line-2: #3a3f4d;
+      --text: #eceef2;
+      --muted: #a3a9b7;
+      --dim: #6f7585;
+      --accent: #f2a93b;
+      --accent-hover: #ffbb57;
+      --accent-ink: #241603;
+      --accent-text: #f6b95c;
+      --accent-soft: rgba(242, 169, 59, .13);
+      --accent-line: rgba(242, 169, 59, .6);
+      --ok: #46c28a;
+      --warn: #e8c14a;
+      --warn-soft: rgba(232, 193, 74, .11);
+      --warn-line: rgba(232, 193, 74, .45);
+      --warn-ink: #f3dc8f;
+      --danger: #f06a6a;
+      --danger-soft: rgba(240, 106, 106, .11);
+      --danger-line: rgba(240, 106, 106, .5);
+      --danger-ink: #ffb9b9;
+      --r-xs: 6px;
+      --r-sm: 9px;
+      --r-md: 12px;
+      --r-lg: 18px;
+      --shadow: 0 1px 0 rgba(255, 255, 255, .035) inset, 0 24px 48px -28px rgba(0, 0, 0, .75);
+      --shadow-pop: 0 18px 40px -12px rgba(0, 0, 0, .6);
+      --focus: 0 0 0 3px rgba(242, 169, 59, .42);
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --fs-xs: .75rem;
+      --fs-sm: .8125rem;
+      --fs-md: .9375rem;
+      --fs-lg: 1.125rem;
+      --fs-xl: 1.375rem;
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        color-scheme: light;
+        --bg: #eef0f4;
+        --bg-raise: #e8ebf0;
+        --surface: #ffffff;
+        --surface-2: #f3f4f7;
+        --sunken: #f1f3f6;
+        --mat: #e2e5eb;
+        --line: #d9dde5;
+        --line-2: #c3c8d3;
+        --text: #1a1d25;
+        --muted: #555c6c;
+        --dim: #878d9a;
+        --accent: #eb9a26;
+        --accent-hover: #f5a935;
+        --accent-ink: #231502;
+        --accent-text: #9a5a00;
+        --accent-soft: rgba(235, 154, 38, .14);
+        --accent-line: rgba(196, 118, 8, .65);
+        --ok: #1f9a63;
+        --warn: #b88900;
+        --warn-soft: #fff7da;
+        --warn-line: #ecd27a;
+        --warn-ink: #5f4700;
+        --danger: #d13d3d;
+        --danger-soft: #fdecec;
+        --danger-line: #f0b2b2;
+        --danger-ink: #8a1d1d;
+        --shadow: 0 1px 2px rgba(20, 24, 33, .05), 0 16px 36px -24px rgba(20, 24, 33, .28);
+        --shadow-pop: 0 18px 40px -14px rgba(20, 24, 33, .3);
+        --focus: 0 0 0 3px rgba(235, 154, 38, .4);
+      }
+    }
+
+    /* ===== Base ===== */
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); background: var(--bg);
+      font: 400 var(--fs-md)/1.5 var(--font); -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: none; box-shadow: var(--focus); }
+    .hidden, .hidden-by-style { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    svg.ic { width: 1.05em; height: 1.05em; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.15em; }
+
+    .app { max-width: 1440px; margin: 0 auto; padding: 18px 28px 48px; }
+
+    /* ===== Top bar ===== */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 4px 0 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+      background: radial-gradient(circle at 50% 50%, var(--accent) 0 5px, transparent 6px), var(--surface-2);
+      border: 1px solid var(--line-2); position: relative;
+    }
+    .brand-mark::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1.5px solid var(--accent-line); }
+    .brand h1 { margin: 0; font-size: var(--fs-lg); font-weight: 650; letter-spacing: -.01em; }
+    .brand p { margin: 1px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+    .top-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status {
+      display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+      font-size: var(--fs-sm); color: var(--muted); white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 3px rgba(232,193,74,.15); }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(70,194,138,.15); }
+    .dot.bad { background: var(--danger); box-shadow: 0 0 0 3px rgba(240,106,106,.15); }
+    .queue-wrap { position: relative; display: inline-flex; }
+    #workspaceQueue {
+      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: var(--fs-sm);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    #workspaceQueue:hover, #workspaceQueue.active { color: var(--text); border-color: var(--line-2); background: var(--surface-2); }
+    .queue-panel {
+      position: absolute; top: calc(100% + 8px); right: 0; z-index: 80; width: min(400px, calc(100vw - 32px));
+      padding: 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--surface);
+      box-shadow: var(--shadow-pop); display: none;
+    }
+    .queue-panel.open { display: block; }
+    .queue-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; font-size: var(--fs-sm); }
+    .queue-list { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
+    .queue-empty { color: var(--dim); font-size: var(--fs-sm); padding: 6px 2px; }
+    .queue-item { display: flex; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--sunken); }
+    .queue-item img, .queue-item .qi-ph { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: 0 0 auto; background: var(--surface-2); }
+    .queue-item .qi-ph { display: flex; align-items: center; justify-content: center; font-size: .66rem; color: var(--muted); font-weight: 600; }
+    .queue-item .qi-meta { flex: 1; min-width: 0; }
+    .queue-item .qi-meta b { display: block; font-size: var(--fs-sm); font-weight: 600; }
+    .queue-item .qi-meta span { display: block; font-size: var(--fs-xs); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-item .qi-del { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--danger-line); background: var(--danger-soft); color: var(--danger-ink); }
+    .queue-item .qi-del:hover { background: var(--danger); color: #fff; }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 38px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--line-2);
+      background: var(--surface-2); color: var(--text); font-size: var(--fs-sm); font-weight: 600;
+      transition: background .15s, border-color .15s, color .15s, transform .08s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--muted); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn.small { min-height: 30px; padding: 0 10px; font-size: var(--fs-xs); border-radius: 8px; }
+    .btn.ghost { background: transparent; }
+    .btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.accent:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn.danger { background: transparent; border-color: var(--danger-line); color: var(--danger-ink); }
+    .btn.danger:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); }
+    .btn.pink { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.secondary { background: var(--surface-2); }
+    .btn-stop { height: 34px; min-height: 34px; border-radius: 999px; }
+    .btn-go {
+      position: relative; width: 100%; min-height: 58px; border-radius: var(--r-md); border: 0;
+      background: var(--accent); color: var(--accent-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      font-size: 1.0625rem; font-weight: 700; letter-spacing: -.005em; padding: 8px 16px;
+      box-shadow: 0 10px 28px -12px rgba(242, 169, 59, .7);
+      transition: background .15s, transform .08s, box-shadow .15s;
+    }
+    .btn-go:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-go:active:not(:disabled) { transform: translateY(1px); }
+    .btn-go:disabled { opacity: .6; cursor: progress; }
+    .btn-go .go-main { display: inline-flex; align-items: center; gap: 8px; }
+    .btn-go .go-sub { font-size: var(--fs-xs); font-weight: 600; opacity: .78; font-variant-numeric: tabular-nums; }
+    .btn-go .go-sub:empty { display: none; }
+    .btn-go.is-busy, .btn-go.is-busy:hover:not(:disabled) { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent-line); }
+    .btn-go.is-busy:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .btn-go.is-busy::after {
+      content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent); background-size: 40% 100%;
+      background-repeat: no-repeat; animation: sweep 1.4s linear infinite;
+    }
+    @keyframes sweep { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+    /* ===== Layout ===== */
+    .layout { display: grid; grid-template-columns: minmax(400px, 520px) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); min-width: 0; }
+    .composer { padding: 8px 0 0; }
+    .stage { padding: 18px; }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 10px 4px; padding: 4px; border-radius: 14px; background: var(--sunken); border: 1px solid var(--line); }
+    .tab {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 9px 14px; border: 0; border-radius: 10px;
+      background: transparent; color: var(--muted); text-align: left; transition: background .15s, color .15s;
+    }
+    .tab b { font-size: var(--fs-md); font-weight: 650; }
+    .tab span { font-size: var(--fs-xs); }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 4px 14px -8px rgba(0,0,0,.6); }
+    .tab.active b { color: var(--accent-text); }
+    .panel { padding: 14px 20px 20px; }
+
+    /* Fields */
+    .field { margin-top: 18px; }
+    .field:first-child { margin-top: 6px; }
+    .field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .field-label, label.field-label { display: block; margin: 0; font-size: var(--fs-sm); font-weight: 650; color: var(--text); }
+    .field-aside { font-size: var(--fs-xs); color: var(--dim); }
+    label { display: block; font-size: var(--fs-sm); color: var(--muted); margin: 0 0 6px; }
+    textarea, input[type="text"], input[type="number"] {
+      width: 100%; background: var(--sunken); color: var(--text); border: 1px solid var(--line);
+      border-radius: var(--r-md); padding: 11px 13px; font-size: var(--fs-md); line-height: 1.5;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea::placeholder, input::placeholder { color: var(--dim); }
+    textarea:hover, input[type="text"]:hover, input[type="number"]:hover { border-color: var(--line-2); }
+    textarea:focus, input[type="text"]:focus, input[type="number"]:focus { outline: none; border-color: var(--accent-line); box-shadow: var(--focus); }
+    textarea { min-height: 128px; resize: vertical; }
+    #prompt { min-height: 150px; }
+    .hint { font-size: var(--fs-xs); color: var(--dim); margin-top: 6px; line-height: 1.45; }
+    .kbd-hint { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    kbd { font: 600 .68rem/1 var(--font); padding: 2px 5px; border-radius: 4px; border: 1px solid var(--line-2); border-bottom-width: 2px; color: var(--muted); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+
+    /* Style cards */
+    .styles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .style-card {
+      position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 11px 12px 12px;
+      border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); color: var(--text);
+      transition: border-color .15s, background .15s; min-width: 0;
+    }
+    .style-card:hover { border-color: var(--line-2); background: var(--surface-2); }
+    .style-card.active { border-color: var(--accent-line); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+    .style-card b { display: block; font-size: var(--fs-sm); font-weight: 650; padding-right: 22px; line-height: 1.3; }
+    .style-card .sc-desc { color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .style-card .sc-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+    .style-card .sc-tag { font-size: .6875rem; color: var(--muted); padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-2); }
+    .style-card .sc-tag.face { color: var(--accent-text); border-color: var(--accent-line); }
+    .style-card .sc-check {
+      position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; border-radius: 50%;
+      border: 1.5px solid var(--line-2); display: grid; place-items: center;
+    }
+    .style-card.active .sc-check { background: var(--accent); border-color: var(--accent); }
+    .style-card.active .sc-check::after { content: ""; width: 8px; height: 4px; border: 2px solid var(--accent-ink); border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+
+    /* Aspect selector */
+    .aspect-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .aspect-btn {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-md);
+      border: 1px solid var(--line); background: var(--sunken); color: var(--muted); text-align: left;
+    }
+    .aspect-btn:hover { border-color: var(--line-2); color: var(--text); }
+    .aspect-btn .shape { flex: 0 0 auto; border: 1.75px solid currentColor; border-radius: 3px; }
+    .aspect-btn[data-aspect="portrait"] .shape { width: 14px; height: 21px; }
+    .aspect-btn[data-aspect="square"] .shape { width: 18px; height: 18px; }
+    .aspect-btn[data-aspect="landscape"] .shape { width: 22px; height: 14px; }
+    .aspect-btn b { display: block; font-size: var(--fs-sm); font-weight: 650; color: var(--text); line-height: 1.2; }
+    .aspect-btn small { display: block; font-size: .6875rem; color: var(--dim); }
+    .aspect-btn.active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-line); }
+
+    /* Segmented two-choice */
+    .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg2 button { text-align: left; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--sunken); color: var(--text); }
+    .seg2 button b { display: block; font-size: var(--fs-sm); font-weight: 650; }
+    .seg2 button span { display: block; font-size: var(--fs-xs); color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .seg2 button:hover { border-color: var(--line-2); }
+    .seg2 button.active { border-color: var(--accent-line); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
+    .seg2 button.active b { color: var(--accent-text); }
+
+    /* Denoise slider */
+    .slider-box { padding: 14px 14px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); }
+    .slider-box.is-locked { opacity: .78; }
+    .slider-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .slider-val { font-variant-numeric: tabular-nums; font-weight: 700; font-size: var(--fs-lg); color: var(--accent-text); }
+    .slider-val small { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); margin-left: 6px; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 6px 0 0; cursor: pointer;
+      --fill: 50%;
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--accent) var(--fill), var(--line-2) var(--fill)); }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: var(--line-2); }
+    input[type="range"]::-moz-range-progress { height: 6px; border-radius: 6px; background: var(--accent); }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; margin-top: -7px; background: #fff; border: 3px solid var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+    input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); }
+    input[type="range"]:focus-visible { box-shadow: none; }
+    input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus); }
+    input[type="range"]:disabled { cursor: not-allowed; }
+    input[type="range"]:disabled::-webkit-slider-runnable-track { background: var(--line-2); }
+    input[type="range"]:disabled::-webkit-slider-thumb { border-color: var(--dim); }
+    .slider-ends { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted); margin-top: 2px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--muted);
+      font-size: var(--fs-xs); font-weight: 600; font-variant-numeric: tabular-nums;
+    }
+    .chip:hover:not(:disabled) { color: var(--text); border-color: var(--muted); }
+    .chip.active { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+    .chip:disabled { opacity: .4; cursor: not-allowed; }
+    .slider-note { font-size: var(--fs-xs); color: var(--dim); margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .linkish { border: 0; background: none; padding: 0; color: var(--accent-text); font-size: var(--fs-xs); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* Face upload */
+    .face-box { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px dashed var(--line-2); border-radius: var(--r-md); background: var(--sunken); }
+    .face-box.has-face { border-style: solid; border-color: var(--accent-line); }
+    .face-thumb { width: 64px; height: 64px; border-radius: 50%; flex: 0 0 auto; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; color: var(--dim); border: 1px solid var(--line); }
+    .face-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .face-thumb svg { width: 28px; height: 28px; }
+    .face-info { flex: 1; min-width: 0; }
+    .face-info b { display: block; font-size: var(--fs-sm); font-weight: 650; }
+    .face-info p { margin: 2px 0 8px; font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; }
+    .face-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .file-btn { position: relative; overflow: hidden; }
+    .file-btn input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+
+    /* Action bar */
+    .face-notice { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; padding: 8px 10px; border: 1px solid var(--warn-line); background: var(--warn-soft); color: var(--warn-ink); border-radius: 10px; font-size: var(--fs-xs); }
+    .face-notice[hidden] { display: none; }
+    .face-notice img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
+    .face-notice span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .actionbar { position: sticky; bottom: 0; z-index: 5; margin: 20px -20px 0; padding: 12px 20px 14px; background: linear-gradient(180deg, transparent, var(--surface) 26%); }
+    .action-hint { text-align: center; margin-top: 8px; font-size: var(--fs-xs); color: var(--dim); font-variant-numeric: tabular-nums; min-height: 1em; }
+
+    /* Fold (Nâng cao) */
+    details.ui-fold { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg-raise); }
+    details.ui-fold > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--r-md);
+      font-size: var(--fs-sm); font-weight: 650; color: var(--text); user-select: none;
+    }
+    details.ui-fold > summary::-webkit-details-marker { display: none; }
+    details.ui-fold > summary::before {
+      content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 1.75px 1.75px 0; transform: rotate(-45deg);
+      transition: transform .18s var(--ease); flex: 0 0 auto; margin: 0 2px;
+    }
+    details.ui-fold[open] > summary::before { transform: rotate(45deg); }
+    details.ui-fold > summary:hover { background: var(--surface-2); }
+    details.ui-fold > summary:focus-visible { box-shadow: var(--focus); }
+    .fold-title { flex: 0 0 auto; }
+    .fold-meta { flex: 1; min-width: 0; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .fold-meta .pill { font-size: .6875rem; font-weight: 600; color: var(--muted); padding: 1px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); white-space: nowrap; }
+    .fold-content { padding: 4px 14px 14px; min-width: 0; }
+    .adv { margin-top: 18px; }
+    .group { padding: 14px 0; border-top: 1px solid var(--line); }
+    .group:first-child { border-top: 0; padding-top: 6px; }
+    .group-title { font-size: var(--fs-sm); font-weight: 650; margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .group-title .hint { margin: 0; font-weight: 400; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .num-field label { font-size: var(--fs-sm); color: var(--text); font-weight: 600; margin-bottom: 2px; }
+    .num-field .sub { display: block; font-size: var(--fs-xs); color: var(--dim); margin-bottom: 6px; min-height: 2.6em; }
+    .num-field .mini-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .check {
+      display: flex; align-items: center; gap: 10px; cursor: pointer; margin: 0;
+      color: var(--text); font-size: var(--fs-sm); user-select: none;
+      background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px;
+    }
+    .check:hover { border-color: var(--line-2); }
+    .check input { width: 17px; height: 17px; accent-color: var(--accent); margin: 0; flex: 0 0 auto; }
+    .check.compact { padding: 6px 10px; font-size: var(--fs-xs); }
+    .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .ref-box { margin-top: 0; }
+    .ref-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .ref-head label { margin: 0; }
+    .ref-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .ref-card { position: relative; border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; cursor: pointer; background: var(--mat); aspect-ratio: 1; padding: 0; }
+    .ref-card img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .42; filter: grayscale(.5); transition: opacity .15s, filter .15s; }
+    .ref-card:hover img { opacity: .7; }
+    .ref-card.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .ref-card.on img { opacity: 1; filter: none; }
+    .ref-card .ref-tag { position: absolute; left: 4px; bottom: 4px; font-size: .625rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,.72); color: #fff; font-variant-numeric: tabular-nums; }
+    .ref-card .ref-check { position: absolute; top: 4px; right: 4px; width: 16px; height: 16px; border-radius: 50%; background: rgba(0,0,0,.5); border: 1.5px solid rgba(255,255,255,.6); }
+    .ref-card.on .ref-check { background: var(--accent); border-color: var(--accent); }
+
+    .scene-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .scene-cat { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: var(--fs-xs); }
+    .scene-cat:hover { color: var(--text); }
+    .scene-cat.active { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
+    .scene-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 220px; overflow: auto; padding: 2px; }
+    .scene-chip { border: 1px solid var(--line); background: var(--sunken); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: var(--fs-xs); }
+    .scene-chip:hover { border-color: var(--line-2); }
+    .scene-chip.active { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-text); }
+    .preset-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    input[type="file"]:not(.file-btn input) { font-size: var(--fs-xs); color: var(--muted); max-width: 100%; }
+    input[type="file"]::file-selector-button { margin-right: 10px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font: 600 var(--fs-xs)/1.2 var(--font); cursor: pointer; }
+    input[type="file"]::file-selector-button:hover { border-color: var(--muted); }
+
+    /* Img2Img drop zone */
+    .drop {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      min-height: 220px; padding: 22px 16px; text-align: center; cursor: pointer; color: var(--muted);
+      border: 1.5px dashed var(--line-2); border-radius: var(--r-lg); background: var(--sunken);
+      transition: border-color .15s, background .15s;
+    }
+    .drop:hover, .drop.drag { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); }
+    .drop:focus-visible { box-shadow: var(--focus); }
+    .drop.drag * { pointer-events: none; }
+    .drop .drop-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent-text); }
+    .drop .drop-icon svg { width: 22px; height: 22px; }
+    .drop .drop-title { font-weight: 650; color: var(--text); font-size: var(--fs-md); }
+    .drop .drop-sub { font-size: var(--fs-xs); }
+    .drop.has-image { padding: 10px; min-height: 0; border-style: solid; border-color: var(--line); background: var(--mat); }
+    .drop.has-image .drop-empty { display: none; }
+    .drop img { display: block; max-width: 100%; max-height: 300px; margin: 0 auto; border-radius: var(--r-md); pointer-events: none; }
+    .drop .drop-change { position: absolute; right: 12px; bottom: 12px; font-size: var(--fs-xs); font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(0,0,0,.65); color: #fff; display: none; }
+    .drop.has-image .drop-change { display: inline-block; }
+
+    /* ===== Stage / result ===== */
+    .stage-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stage-head h2 { margin: 0; font-size: var(--fs-lg); font-weight: 650; letter-spacing: -.01em; }
+    .stage-head .hint { margin: 0; }
+    .notices { display: flex; flex-direction: column; gap: 8px; }
+    .notices:not(:empty) { margin-bottom: 12px; }
+    .notice { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: var(--r-md); border: 1px solid; font-size: var(--fs-sm); line-height: 1.45; }
+    .notice .n-icon { flex: 0 0 auto; margin-top: 1px; }
+    .notice .n-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .notice .n-body b { display: block; margin-bottom: 2px; }
+    .notice ul { margin: 2px 0 0; padding-left: 18px; }
+    .notice .n-close { flex: 0 0 auto; border: 0; background: transparent; color: inherit; opacity: .7; width: 26px; height: 26px; border-radius: 6px; }
+    .notice .n-close:hover { opacity: 1; background: rgba(127,127,127,.15); }
+    .notice.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn-ink); }
+    .notice.err { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger-ink); }
+    .notice.err .n-text { white-space: pre-wrap; font-family: var(--font); }
+
+    .preview {
+      position: relative; outline: none; border-radius: var(--r-md); background: var(--mat);
+      min-height: 460px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .preview:focus-visible { box-shadow: var(--focus); }
+    .preview img, .preview video { max-width: 100%; max-height: min(72vh, 780px); object-fit: contain; margin: 0 auto; display: block; }
+    .preview .empty { color: var(--dim); text-align: center; padding: 40px 24px; max-width: 320px; font-size: var(--fs-sm); }
+    .preview .empty b { display: block; color: var(--muted); font-size: var(--fs-md); margin-bottom: 4px; }
+    .preview-nav {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+      width: 40px; height: 56px; border: 0; border-radius: 10px;
+      background: rgba(0,0,0,.5); color: #fff; font-size: 1.4rem; line-height: 1;
+      opacity: 0; transition: opacity .15s;
+    }
+    .preview:hover .preview-nav, .preview:focus .preview-nav, .preview:focus-within .preview-nav { opacity: 1; }
+    .preview-nav.prev { left: 10px; }
+    .preview-nav.next { right: 10px; }
+    .preview-nav:disabled { opacity: .15 !important; cursor: default; }
+    @media (hover: none) { .preview-nav { opacity: .75; } }
+    .busy-veil {
+      position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: rgba(13, 14, 18, .72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); color: #f1f2f5; text-align: center; padding: 20px;
+    }
+    .busy-veil .ring { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(255,255,255,.14); border-top-color: var(--accent); animation: spin 1s linear infinite; }
+    .busy-veil .clock { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .busy-veil .what { font-size: var(--fs-sm); color: #c9cdd6; }
+    .busy-veil .q { font-size: var(--fs-xs); color: #9aa0ad; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .result-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .meta { font-size: var(--fs-xs); color: var(--muted); word-break: break-all; font-variant-numeric: tabular-nums; flex: 1 1 200px; min-width: 0; }
+    .used-refs { font-size: var(--fs-xs); color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+    .used-refs b { color: var(--text); font-weight: 600; }
+    .used-refs .swap-line { display: block; margin-top: 2px; }
+    .face-swap-check { margin-top: 8px; align-items: flex-start; }
+    .face-swap-check input { margin-top: 2px; }
+    .face-swap-check small { display: block; font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; margin-top: 2px; }
+    .preview-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .beautify-compare { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; margin-top: 10px; }
+    .beautify-compare figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--fs-xs); color: var(--muted); }
+    .beautify-compare img { height: 110px; width: auto; border-radius: 8px; cursor: pointer; border: 2px solid var(--line); display: block; }
+    .beautify-compare img.on { border-color: var(--accent); }
+    .prompt-audit, .develop { margin-top: 12px; }
+    .prompt-audit pre {
+      margin: 6px 0 12px; padding: 10px; max-height: 200px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+      color: var(--text); background: var(--sunken); border: 1px solid var(--line); border-radius: var(--r-sm); font: .75rem/1.5 var(--mono);
+    }
+
+    .mode-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .mode-chip { border: 1px solid var(--line); background: var(--sunken); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: var(--fs-xs); font-weight: 600; }
+    .mode-chip:hover { color: var(--text); }
+    .mode-chip.active { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
+    .develop-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .develop-presets button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: var(--fs-xs); }
+    .develop-presets button:hover { color: var(--text); border-color: var(--line-2); }
+    .variant-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .variant-card { border: 1px solid var(--line); background: var(--sunken); border-radius: var(--r-sm); padding: 10px; }
+    .variant-card b { display: block; margin-bottom: 4px; font-size: var(--fs-sm); }
+    .variant-card p { margin: 0 0 8px; color: var(--muted); font-size: var(--fs-xs); line-height: 1.4; max-height: 4.2em; overflow: hidden; }
+    .variant-card .row { margin-top: 0; }
+    #developPanel > summary .hint { margin: 0; font-weight: 400; flex: 1; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .history-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 20px 0 10px; }
+    .history-head h3 { margin: 0; font-size: var(--fs-md); font-weight: 650; }
+    .history-head .hint { margin: 0; }
+    .history { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; max-height: 420px; overflow-y: auto; padding: 2px; counter-reset: frame; }
+    .hist-item { position: relative; counter-increment: frame; }
+    .hist-item::after {
+      content: counter(frame); position: absolute; left: 5px; top: 5px; font-size: .625rem; font-weight: 700; color: #fff;
+      background: rgba(0,0,0,.55); padding: 0 5px; border-radius: 4px; font-variant-numeric: tabular-nums; pointer-events: none;
+    }
+    .history img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: var(--r-sm); cursor: pointer; border: 2px solid transparent; display: block; background: var(--mat); transition: border-color .15s; }
+    .history img:hover { border-color: var(--line-2); }
+    .history img.active { border-color: var(--accent); }
+    .hist-del {
+      position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border: 0; border-radius: 8px; padding: 0;
+      background: rgba(20,20,24,.78); color: #ffb9b9; display: grid; place-items: center;
+      opacity: 0; transition: opacity .15s, background .15s;
+    }
+    .hist-del:hover { background: var(--danger); color: #fff; }
+    .hist-item:hover .hist-del, .hist-item:focus-within .hist-del { opacity: 1; }
+    @media (hover: none) { .hist-del { opacity: .85; } }
+
+    /* Toasts */
+    .toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 100; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+    .toast {
+      pointer-events: auto; max-width: 380px; padding: 10px 14px; border-radius: var(--r-md); font-size: var(--fs-sm);
+      background: var(--surface); color: var(--text); border: 1px solid var(--line-2); box-shadow: var(--shadow-pop);
+      border-left: 4px solid var(--line-2); animation: toast-in .22s var(--ease);
+    }
+    .toast.err { border-left-color: var(--danger); }
+    .toast.ok { border-left-color: var(--ok); }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .preview { min-height: 320px; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 1rem; }
+      .app { padding: 12px 12px calc(28px + env(safe-area-inset-bottom)); }
+      .topbar { padding-bottom: 12px; gap: 10px; }
+      .brand p { display: none; }
+      .top-tools { width: 100%; }
+      .status { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+      #statusText { overflow: hidden; text-overflow: ellipsis; }
+      .btn-stop .stop-long { display: none; }
+      .tabs { margin: 0 8px 2px; }
+      .panel { padding: 12px 14px 16px; }
+      textarea, input[type="text"], input[type="number"] { font-size: 16px; }
+      #prompt { min-height: 120px; }
+      .styles { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; margin: 0 -14px; padding: 2px 14px 6px; scrollbar-width: none; }
+      .styles::-webkit-scrollbar { display: none; }
+      .style-card { flex: 0 0 72%; scroll-snap-align: start; }
+      .aspect-btn { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 10px 6px; }
+      .aspect-btn .shape { margin-bottom: 2px; }
+      .seg2 { grid-template-columns: 1fr; }
+      .two-col, .checks { grid-template-columns: 1fr; }
+      .num-field .sub { min-height: 0; }
+      .ref-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .actionbar { margin: 18px -14px 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+      .history-head { flex-wrap: wrap; }
+      .stage { padding: 12px; border-radius: var(--r-md); }
+      .preview { min-height: 260px; }
+      .preview img, .preview video { max-height: 62vh; }
+      .history { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); max-height: 340px; }
+      .toast-stack { left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); bottom: auto; align-items: stretch; }
+      .toast { max-width: none; padding: 8px 12px; font-size: var(--fs-sm); }
+      .toast:nth-last-child(n+3) { display: none; }
+      .face-box { align-items: flex-start; }
+      .face-thumb { width: 52px; height: 52px; }
+      #developPanel > summary .hint { display: none; }
+    }
+    /* 06/12/2026: đã bỏ ghép mặt / ảnh mặt tham chiếu / khoá nhân vật — ẩn hẳn các khối này. */
+    #faceGenBox, #faceI2iBox, #qwenRefsGenBox, #qwenRefsI2iBox, .face-swap-check, [data-face-notice] { display: none !important; }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+    <symbol id="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>ComfyPromptStudio</h1>
+          <p>Tạo ảnh từ mô tả, hoặc biến đổi ảnh có sẵn, ngay trên máy nội bộ</p>
+        </div>
+      </div>
+      <div class="top-tools">
+        <div class="status" id="statusBadge" title="Đang kiểm tra máy tạo ảnh"><span class="dot" id="dot"></span><span id="statusText">Đang kiểm tra…</span></div>
+        <div class="queue-wrap" id="queueWrap">
+          <button type="button" id="workspaceQueue" title="Xem hàng chờ" aria-haspopup="true"><svg class="ic"><use href="#i-queue"/></svg><span id="workspaceQueueText">Hàng chờ trống</span></button>
+          <div class="queue-panel" id="queuePanel" role="dialog" aria-label="Hàng chờ">
+            <div class="queue-title">
+              <b>Hàng chờ · <span id="queuePanelCount">0</span></b>
+              <span class="hint" style="margin:0">Bấm ✕ để bỏ một lượt đang chờ</span>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+          </div>
+        </div>
+        <button type="button" class="btn danger btn-stop" id="btnClearQueue" title="Dừng lượt đang chạy và xoá toàn bộ hàng chờ (Studio + ComfyUI)"><svg class="ic"><use href="#i-stop"/></svg><span>Dừng<span class="stop-long"> &amp; xoá hàng chờ</span></span></button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- ===== Bảng điều khiển (trái) ===== -->
+      <section class="card composer" aria-label="Bảng tạo ảnh">
+        <nav class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="gen" role="tab" aria-selected="true" aria-controls="panel-gen"><b>Tạo ảnh</b><span>Từ một đoạn mô tả</span></button>
+          <button type="button" class="tab" data-tab="i2i" role="tab" aria-selected="false" aria-controls="panel-i2i"><b>Img2Img</b><span>Từ một ảnh có sẵn</span></button>
+        </nav>
+
+        <!-- ---------- TAB 1: TẠO ẢNH ---------- -->
+        <div class="panel" id="panel-gen" role="tabpanel">
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="prompt">Mô tả ảnh bạn muốn</label>
+              <span class="field-aside">Tiếng Việt hoặc tiếng Anh</span>
+            </div>
+            <textarea id="prompt" placeholder="VD: chân dung một người phụ nữ mặc áo dài trắng đứng cạnh cửa sổ, nắng sớm, phong cách ảnh phim"></textarea>
+            <div class="hint kbd-hint"><span><kbd>Enter</kbd> để tạo · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label" id="stylesLabel">Phong cách</span>
+              <span class="field-aside">Chọn một</span>
+            </div>
+            <div class="styles" id="styles" role="radiogroup" aria-labelledby="stylesLabel"></div>
+          </div>
+
+          <div class="field hidden-by-style" id="faceGenBox">
+            <div class="field-head">
+              <span class="field-label">Ảnh khuôn mặt của tôi</span>
+              <span class="field-aside">Không bắt buộc</span>
+            </div>
+            <div class="face-box" data-face-box>
+              <div class="face-thumb" id="faceGenPreview"><svg class="ic"><use href="#i-face"/></svg></div>
+              <div class="face-info">
+                <b data-face-title>Chưa có ảnh mặt</b>
+                <p>Ảnh rõ mặt, nhìn thẳng, nền trơn cho kết quả tốt nhất.</p>
+                <div class="face-actions">
+                  <span class="btn small file-btn"><svg class="ic"><use href="#i-upload"/></svg><span data-face-upload-label>Tải ảnh lên</span><input type="file" id="faceGenFile" accept="image/*" aria-label="Tải ảnh khuôn mặt" /></span>
+                  <button type="button" class="btn small ghost" id="faceGenClear" disabled><svg class="ic"><use href="#i-x"/></svg>Xoá</button>
+                </div>
+              </div>
+            </div>
+            <label class="check face-swap-check" title="Sau khi vẽ, ghép lại khuôn mặt từ ảnh ref đầu tiên cho giống hơn. Thêm ~3 giây."><input type="checkbox" id="faceSwapGen" data-face-swap checked /><span>Ghép mặt chính xác (HyperSwap)<small>Sau khi vẽ, ghép lại khuôn mặt từ ảnh ref đầu tiên cho giống hơn. Thêm ~3 giây.</small></span></label>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label" id="aspectLabel">Khung ảnh</span>
+            </div>
+            <div class="aspect-seg" id="aspectSeg" role="radiogroup" aria-labelledby="aspectLabel">
+              <button type="button" class="aspect-btn active" data-aspect="portrait" role="radio" aria-checked="true"><span class="shape"></span><span><b>Dọc</b><small>Story, chân dung</small></span></button>
+              <button type="button" class="aspect-btn" data-aspect="square" role="radio" aria-checked="false"><span class="shape"></span><span><b>Vuông</b><small>Bài đăng</small></span></button>
+              <button type="button" class="aspect-btn" data-aspect="landscape" role="radio" aria-checked="false"><span class="shape"></span><span><b>Ngang</b><small>Ảnh bìa, banner</small></span></button>
+            </div>
+          </div>
+
+          <div class="face-notice" data-face-notice hidden><img alt="" /><span></span><button type="button" class="btn small" data-face-notice-clear>Bỏ ảnh mặt</button></div>
+          <div class="actionbar">
+            <button type="button" class="btn-go" id="btnGenerate" title="Tạo ảnh (Enter)"><span class="go-main"><svg class="ic"><use href="#i-spark"/></svg><span class="go-label">Tạo ảnh</span></span><span class="go-sub"></span></button>
+            <div class="action-hint" id="genTimer" aria-live="polite"></div>
+          </div>
+
+          <details class="ui-fold adv" id="genAdvanced" data-remember>
+            <summary id="genAdvancedSummary"><span class="fold-title">Nâng cao</span><span class="fold-meta" id="genAdvancedMeta"></span></summary>
+            <div class="fold-content">
+              <div class="group">
+                <div class="two-col">
+                  <div class="num-field">
+                    <label for="batchCount">Số ảnh mỗi lần</label>
+                    <span class="sub">Tạo nhiều ảnh cùng lúc để chọn (1–8). Thường gọi là Batch.</span>
+                    <input id="batchCount" type="number" min="1" max="8" value="1" inputmode="numeric" />
+                  </div>
+                  <div class="num-field">
+                    <label for="seed">Mã ngẫu nhiên</label>
+                    <span class="sub">Giữ nguyên mã để ra lại ảnh giống. −1 = mỗi lần một kiểu (Seed).</span>
+                    <input id="seed" type="number" value="-1" inputmode="numeric" />
+                    <div class="mini-actions">
+                      <button type="button" class="btn small ghost" id="seedRandom"><svg class="ic"><use href="#i-dice"/></svg>Ngẫu nhiên</button>
+                      <button type="button" class="btn small ghost" id="seedFromImage" disabled title="Lấy mã của ảnh đang xem bên phải">Dùng mã ảnh đang xem</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="group">
+                <div class="group-title">Giữ nhân vật</div>
+                <div class="checks">
+                  <label class="check" hidden><input type="checkbox" id="lockCharacter" /><span>(đã bỏ)</span></label>
+                  <label class="check" hidden><input type="checkbox" id="lockNam" /><span>(đã bỏ)</span></label>
+                </div>
+                <div class="hint" id="charHint" hidden></div>
+              </div>
+
+              <div class="group">
+                <div class="group-title"><span>Bổ sung bằng tiếng Việt</span><span class="hint">Máy sẽ dịch và hòa vào mô tả</span></div>
+                <textarea id="promptAddonVi" style="min-height:72px" placeholder="Chỉ viết chi tiết muốn thêm vào mô tả hiện tại…"></textarea>
+                <div class="row">
+                  <button type="button" class="btn" id="btnTranslateAddon" style="flex:1">Dịch phần bổ sung</button>
+                  <button type="button" class="btn accent" id="btnAppendAddon" style="flex:1" disabled>Áp dụng vào mô tả</button>
+                </div>
+                <div class="hint" id="promptAddonEn" style="white-space:pre-wrap"></div>
+                <div class="hint">Nếu ô này có chữ, bấm Tạo ảnh sẽ tự dịch và hòa vào trước khi tạo.</div>
+              </div>
+
+              <div class="group">
+                <div class="preset-head">
+                  <div class="group-title" style="margin:0">Mẫu sẵn (Preset)</div>
+                  <div class="row" style="margin:0;gap:8px">
+                    <span class="hint" id="sceneCount" style="margin:0">Chưa chọn</span>
+                    <button type="button" class="btn small" id="btnClearScenes">Bỏ chọn</button>
+                  </div>
+                </div>
+                <div class="scene-cats" id="sceneCatBar"></div>
+                <input id="sceneSearch" type="text" placeholder="Tìm preset (váy, ban công, ánh sáng…)" style="margin-bottom:8px" />
+                <div class="scene-chips" id="scenesContainer"></div>
+              </div>
+
+              <div class="group ref-box hidden-by-style" id="qwenRefsGenBox">
+                <div class="ref-head">
+                  <div class="group-title" style="margin:0">Ảnh mặt tham chiếu <span class="hint" id="qwenRefGenCount" style="display:inline"></span></div>
+                  <div class="row" style="margin:0;gap:6px">
+                    <button type="button" class="btn small" id="btnQwenRefsTwoGen">Bộ mặc định</button>
+                    <button type="button" class="btn small" id="btnQwenRefsAllGen">Chọn hết</button>
+                    <button type="button" class="btn small" id="btnQwenRefsClearGen">Bỏ chọn</button>
+                  </div>
+                </div>
+                <div class="ref-grid" id="qwenRefGridGen"></div>
+                <div class="hint">Các ảnh được tick gửi kèm theo thứ tự. Tạo ảnh: ref mặt = image_1 trở đi. Img2Img Qwen: ảnh nguồn = image_1, ref mặt = image_2 trở đi. Tick 1–3 ảnh rõ mặt là đủ.</div>
+              </div>
+
+              <div class="group ref-box hidden-by-style" id="viggleAnchorBox">
+                <div class="ref-head">
+                  <label for="viggleAnchorEnabled" class="group-title" style="margin:0">Ảnh neo bổ sung</label>
+                  <label class="check compact"><input type="checkbox" id="viggleAnchorEnabled" /> Dùng ảnh neo</label>
+                </div>
+                <input type="file" id="viggleAnchorFile" accept="image/*" />
+                <div class="hint" id="viggleAnchorName">Mặc định tắt · chỉ dùng khi bật ô trên</div>
+                <button type="button" class="btn small" id="viggleAnchorClear" style="margin-top:8px">Bỏ ảnh neo</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- ---------- TAB 2: IMG2IMG ---------- -->
+        <div class="panel hidden" id="panel-i2i" role="tabpanel">
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label">Ảnh gốc</span>
+              <span class="field-aside">Hoặc bấm một ảnh trong thư viện</span>
+            </div>
+            <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn ảnh gốc">
+              <div class="drop-empty">
+                <div class="drop-icon" style="margin:0 auto 8px"><svg class="ic"><use href="#i-image"/></svg></div>
+                <div class="drop-title">Kéo thả ảnh vào đây</div>
+                <div class="drop-sub">hoặc bấm để chọn từ máy · kéo được cả ảnh từ thư viện bên cạnh</div>
+              </div>
+              <input type="file" id="fileInput" accept="image/*" hidden />
+              <div id="dropPreview"></div>
+              <span class="drop-change">Đổi ảnh</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label class="field-label" for="i2iPrompt">Muốn thay đổi gì?</label>
+              <span class="field-aside">Không bắt buộc</span>
+            </div>
+            <textarea id="i2iPrompt" style="min-height:84px" placeholder="VD: đổi áo sang màu đỏ, thêm nắng chiều. Để trống nếu chỉ muốn làm lại ảnh theo phong cách mới."></textarea>
+            <div class="hint kbd-hint"><span><kbd>Enter</kbd> để tạo · <kbd>Shift</kbd>+<kbd>Enter</kbd> xuống dòng</span></div>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <span class="field-label" id="stylesI2iLabel">Phong cách</span>
+              <span class="field-aside">Dùng chung với tab Tạo ảnh</span>
+            </div>
+            <div class="styles" id="stylesI2i" role="radiogroup" aria-labelledby="stylesI2iLabel"></div>
+          </div>
+
+          <div class="field hidden-by-style" id="qwenModeBox">
+            <div class="field-head"><span class="field-label" id="qwenModeLabel">Cách sửa ảnh</span></div>
+            <div class="seg2" id="qwenModeSeg" role="radiogroup" aria-labelledby="qwenModeLabel">
+              <button type="button" data-qmode="vae" class="active" role="radio" aria-checked="true"><b>Giữ bố cục ảnh gốc</b><span>Dáng, khung hình, bối cảnh bám theo ảnh gốc.</span></button>
+              <button type="button" data-qmode="native" role="radio" aria-checked="false"><b>Thay mặt theo ảnh ref</b><span>Ưu tiên khuôn mặt từ ảnh tham chiếu, ảnh có thể đổi nhiều hơn.</span></button>
+            </div>
+          </div>
+
+          <div class="field" id="denoiseBox">
+            <div class="slider-box" id="denoiseSliderBox">
+              <div class="slider-top">
+                <label class="field-label" for="denoise" title="Denoise">Mức thay đổi</label>
+                <span class="slider-val" id="denoiseVal">0.45</span>
+              </div>
+              <input type="range" id="denoise" min="0.05" max="1" step="0.01" value="0.45" aria-describedby="denoiseNote" />
+              <div class="slider-ends"><span>Giữ ảnh gốc</span><span>Đổi nhiều</span></div>
+              <div class="chips" id="denoiseChips"></div>
+              <div class="slider-note" id="denoiseNote"></div>
+            </div>
+          </div>
+
+          <div class="field hidden-by-style" id="faceI2iBox">
+            <div class="field-head">
+              <span class="field-label">Ảnh khuôn mặt của tôi</span>
+              <span class="field-aside">Không bắt buộc</span>
+            </div>
+            <div class="face-box" data-face-box>
+              <div class="face-thumb" id="faceI2iPreview"><svg class="ic"><use href="#i-face"/></svg></div>
+              <div class="face-info">
+                <b data-face-title>Chưa có ảnh mặt</b>
+                <p>Ảnh rõ mặt, nhìn thẳng, nền trơn cho kết quả tốt nhất.</p>
+                <div class="face-actions">
+                  <span class="btn small file-btn"><svg class="ic"><use href="#i-upload"/></svg><span data-face-upload-label>Tải ảnh lên</span><input type="file" id="faceI2iFile" accept="image/*" aria-label="Tải ảnh khuôn mặt" /></span>
+                  <button type="button" class="btn small ghost" id="faceI2iClear" disabled><svg class="ic"><use href="#i-x"/></svg>Xoá</button>
+                </div>
+              </div>
+            </div>
+            <label class="check face-swap-check" title="Sau khi vẽ, ghép lại khuôn mặt từ ảnh ref đầu tiên cho giống hơn. Thêm ~3 giây."><input type="checkbox" id="faceSwapI2i" data-face-swap checked /><span>Ghép mặt chính xác (HyperSwap)<small>Sau khi vẽ, ghép lại khuôn mặt từ ảnh ref đầu tiên cho giống hơn. Thêm ~3 giây.</small></span></label>
+          </div>
+
+          <div class="face-notice" data-face-notice hidden><img alt="" /><span></span><button type="button" class="btn small" data-face-notice-clear>Bỏ ảnh mặt</button></div>
+          <div class="actionbar">
+            <button type="button" class="btn-go" id="btnImg2Img" title="Tạo từ ảnh gốc (Enter)"><span class="go-main"><svg class="ic"><use href="#i-image"/></svg><span class="go-label">Tạo từ ảnh gốc</span></span><span class="go-sub"></span></button>
+            <div class="action-hint" id="i2iTimer" aria-live="polite"></div>
+          </div>
+
+          <details class="ui-fold adv" id="i2iAdvanced" data-remember>
+            <summary id="i2iAdvancedSummary"><span class="fold-title">Nâng cao</span><span class="fold-meta" id="i2iAdvancedMeta"></span></summary>
+            <div class="fold-content">
+              <div class="group">
+                <div class="group-title">Giữ nhân vật</div>
+                <div class="checks">
+                  <label class="check" hidden><input type="checkbox" id="i2iLockCharacter" /><span>(đã bỏ)</span></label>
+                  <label class="check" hidden><input type="checkbox" id="i2iLockNam" /><span>(đã bỏ)</span></label>
+                </div>
+              </div>
+
+              <div class="group ref-box hidden-by-style" id="qwenRefsI2iBox">
+                <div class="ref-head">
+                  <div class="group-title" style="margin:0">Ảnh mặt tham chiếu <span class="hint" id="qwenRefI2iCount" style="display:inline"></span></div>
+                  <div class="row" style="margin:0;gap:6px">
+                    <button type="button" class="btn small" id="btnQwenRefsTwoI2i">Bộ mặc định</button>
+                    <button type="button" class="btn small" id="btnQwenRefsAllI2i">Chọn hết</button>
+                    <button type="button" class="btn small" id="btnQwenRefsClearI2i">Bỏ chọn</button>
+                  </div>
+                </div>
+                <div class="ref-grid" id="qwenRefGridI2i"></div>
+                <div class="hint">Img2Img Qwen: ảnh nguồn = image_1, ref mặt = image_2 trở đi. Tick 1–3 ảnh là đủ; tick quá nhiều dễ lẫn mặt.</div>
+              </div>
+
+              <div class="group ref-box hidden-by-style" id="viggleAnchorI2iBox">
+                <div class="ref-head">
+                  <label for="viggleAnchorI2iEnabled" id="viggleAnchorI2iTitle" class="group-title" style="margin:0">Ảnh neo tham chiếu bổ sung (tùy chọn)</label>
+                  <label class="check compact"><input type="checkbox" id="viggleAnchorI2iEnabled" /> Dùng thêm ảnh neo</label>
+                </div>
+                <div class="hint" id="viggleAnchorI2iRoleHint" style="margin:0 0 8px">Ảnh neo bổ sung dùng làm gợi ý hình ảnh theo Style đang chọn.</div>
+                <input type="file" id="viggleAnchorI2iFile" accept="image/*" />
+                <div class="hint" id="viggleAnchorI2iName">Mặc định tắt · ảnh nguồn Img2Img vẫn là ảnh chính</div>
+                <button type="button" class="btn small" id="viggleAnchorI2iClear" style="margin-top:8px">Bỏ ảnh neo</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ===== Kết quả + thư viện (phải) ===== -->
+      <section class="card stage" id="panel-library" aria-label="Kết quả và thư viện">
+        <div class="stage-head">
+          <h2>Kết quả</h2>
+          <span class="hint">Bấm ảnh lớn rồi dùng phím ← → để xem ảnh khác</span>
+        </div>
+        <div class="notices" id="resultNotice" aria-live="polite"></div>
+        <div class="preview" id="preview" tabindex="0" title="Bấm vào ảnh lớn rồi dùng ↑↓ / ←→">
+          <div class="empty"><b>Chưa có ảnh</b>Viết mô tả bên trái rồi bấm Tạo ảnh. Ảnh mới sẽ hiện ở đây.</div>
+          <button type="button" class="preview-nav prev" id="btnPrevImg" tabindex="-1" aria-label="Ảnh trước">‹</button>
+          <button type="button" class="preview-nav next" id="btnNextImg" tabindex="-1" aria-label="Ảnh sau">›</button>
+          <div class="busy-veil hidden" id="busyVeil" role="status">
+            <div class="ring" aria-hidden="true"></div>
+            <div class="clock" id="busyClock">0:00</div>
+            <div class="what" id="busyLabel">Đang tạo ảnh…</div>
+            <div class="q" id="busyQueue"></div>
+          </div>
+        </div>
+        <div class="used-refs hidden" id="usedRefs"></div>
+        <div class="beautify-compare hidden" id="beautifyCompare"></div>
+        <div class="result-bar">
+          <div class="meta" id="meta"></div>
+          <div class="preview-actions">
+            <button type="button" class="btn small" id="btnLoadPrompt" disabled title="Nạp mô tả gốc của ảnh này vào tab Tạo ảnh"><svg class="ic"><use href="#i-back"/></svg>Nạp lại mô tả</button>
+            <button type="button" class="btn small" id="btnBeautify" disabled title="Phóng 1,5× rồi làm nét ảnh, sửa mặt và tay (khoảng 1–3 phút). Ảnh gốc được giữ nguyên, ảnh mới lưu thêm với đuôi _lamdep"><svg class="ic"><use href="#i-spark"/></svg>✨ Làm đẹp</button>
+            <button type="button" class="btn small danger" id="btnDeleteCurrent" disabled><svg class="ic"><use href="#i-trash"/></svg>Xóa ảnh này</button>
+          </div>
+        </div>
+
+        <details class="prompt-audit ui-fold" id="promptAudit" data-remember>
+          <summary><span class="fold-title">Chi tiết mô tả đã gửi</span></summary>
+          <div class="fold-content">
+            <label for="promptAuditSubmitted">Prompt đã nhận</label>
+            <pre id="promptAuditSubmitted">Chưa có dữ liệu trong metadata ảnh.</pre>
+            <div id="promptAuditTranslationWrap" class="hidden">
+              <label for="promptAuditTranslation">Phần bổ sung đã dịch</label>
+              <pre id="promptAuditTranslation"></pre>
+            </div>
+            <label for="promptAuditEncoder">Đầu vào bộ mã hóa</label>
+            <pre id="promptAuditEncoder">Chưa có dữ liệu trong metadata ảnh.</pre>
+          </div>
+        </details>
+
+        <details class="develop ui-fold" id="developPanel" data-remember>
+          <summary>
+            <span class="fold-title">Phát triển từ ảnh đang xem</span>
+            <span class="hint" id="developHint">Chọn ảnh bên dưới trước</span>
+          </summary>
+          <div class="fold-content">
+            <div class="mode-chips" id="developModes">
+              <button type="button" class="mode-chip active" data-mode="after_scene">Tiếp cảnh</button>
+              <button type="button" class="mode-chip" data-mode="camera_set">Đổi góc</button>
+              <button type="button" class="mode-chip" data-mode="variants">Biến thể prompt</button>
+            </div>
+            <label for="developDirection" id="developDirectionLabel">Hướng tiếp theo (tuỳ chọn)</label>
+            <textarea id="developDirection" style="min-height:72px" placeholder="VD: cô ấy quay lại nhìn camera, đổi góc máy, ánh sáng chiều…"></textarea>
+            <div class="develop-presets" id="developPresets"></div>
+            <div class="row" style="margin-top:8px;align-items:flex-end">
+              <label class="check" style="flex:1">
+                <input type="checkbox" id="developGrok" checked />
+                <span>Grok phụ prompt (ảnh vẫn Comfy)</span>
+              </label>
+              <div style="flex:0 0 110px">
+                <label for="developBatch">Số ảnh</label>
+                <input id="developBatch" type="number" min="2" max="8" value="4" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button type="button" class="btn accent" id="btnDevelop" style="width:100%;min-height:44px">Chạy phát triển</button>
+            </div>
+            <div class="hint" id="developModeHint">Tiếp cảnh: Grok viết prompt EN → Comfy Img2Img.</div>
+            <div class="hint" id="developTimer"></div>
+            <div class="variant-list hidden" id="variantList"></div>
+          </div>
+        </details>
+
+        <div class="history-head">
+          <h3>Ảnh gần đây</h3>
+          <span class="hint">Bấm để xem và dùng làm ảnh gốc Img2Img</span>
+        </div>
+        <div class="history" id="history"></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const store = {
+      get(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+      set(k, v) { try { window.localStorage.setItem(k, v); } catch (_) {} },
+    };
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    const state = {
+      styleId: 'anima_turbo',
+      styles: [],
+      qwenRefs: [],
+      qwenRefMax: 10,
+      refDefaults: [],
+      refSelByStyle: {},
+      lastRenderedStyleId: null,
+      viggleAnchorDataUrl: null,
+      viggleAnchorI2iDataUrl: null,
+      faceRefDataUrl: null,
+      faceRefName: '',
+      aspect: 'portrait',
+      denoise: 0.45,
+      denoiseTouched: false,
+      qwenEditMode: 'vae',
+      history: [],
+      imageDataUrl: null,
+      busy: false,
+      busyLabel: '',
+      busyStartedAt: 0,
+      lastItem: null,
+      generateQueue: [],
+      img2imgQueue: [],
+      scenes: [],
+      selectedScenes: new Set(),
+      activeSceneCat: 'all',
+      sceneSearchQuery: '',
+      developMode: 'after_scene',
+      developVariants: [],
+    };
+    const VIGGLE_TURBO_ID = 'qwen_image_21_viggle_turbo';
+    const DENOISE_CHIPS = [
+      { v: 0.25, label: 'Nhẹ' },
+      { v: 0.45, label: 'Vừa' },
+      { v: 0.62, label: 'Rõ' },
+      { v: 0.85, label: 'Nhiều' },
+    ];
+    const ENGINE_LABELS = { qwen_image21: 'Qwen', anima: 'Anima', sdxl: 'SDXL' };
+    const DEVELOP_HINTS = {
+      after_scene: 'Tiếp cảnh: Grok viết prompt EN → Comfy Img2Img.',
+      camera_set: 'Đổi góc: Grok viết prompt góc máy → Comfy Img2Img.',
+      variants: 'Biến thể: Grok viết vài hướng prompt → anh nạp/gen Comfy.',
+    };
+    const DEVELOP_PRESETS = [
+      { label: 'Nhìn lại camera', text: 'she looks back at the camera, slight over-shoulder turn, knowing smile' },
+      { label: 'Bước tới gần', text: 'she steps closer, tighter crop, same location' },
+      { label: 'Ngồi xuống', text: 'she sits down, relaxed pose change, hands in a new gesture' },
+      { label: 'Ánh chiều', text: 'golden hour window light, warmer mood, same location' },
+    ];
+    const SCENE_CATS = ['all', 'Bối cảnh', 'Trang phục', 'Tư thế', 'Biểu cảm', 'Hành động', 'Góc máy', 'Ánh sáng'];
+
+    function toast(msg, kind = 'info') {
+      const stack = $('toastStack') || document.body;
+      const el = document.createElement('div');
+      el.className = 'toast ' + (kind === 'err' ? 'err' : kind === 'ok' ? 'ok' : '');
+      el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+      el.textContent = msg;
+      stack.appendChild(el);
+      while (stack.children.length > 4) stack.firstChild.remove();
+      setTimeout(() => el.remove(), kind === 'err' ? 6000 : 4200);
+    }
+
+    // ----- Banner kết quả (cảnh báo vàng / lỗi đỏ) -----
+    function clearNotices() {
+      const box = $('resultNotice');
+      if (box) box.innerHTML = '';
+    }
+    function addNotice(kind, title, lines) {
+      const box = $('resultNotice');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'notice ' + (kind === 'err' ? 'err' : 'warn');
+      el.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+      const list = (lines || []).filter((x) => x != null && String(x).trim() !== '');
+      const body = list.length > 1
+        ? `<ul>${list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+        : (list.length ? `<div class="n-text">${esc(list[0])}</div>` : '');
+      el.innerHTML = `<svg class="ic n-icon"><use href="#${kind === 'err' ? 'i-err' : 'i-warn'}"/></svg>`
+        + `<div class="n-body"><b>${esc(title)}</b>${body}</div>`
+        + '<button type="button" class="n-close" aria-label="Đóng thông báo"><svg class="ic"><use href="#i-x"/></svg></button>';
+      el.querySelector('.n-close').onclick = () => el.remove();
+      box.appendChild(el);
+    }
+    function describeRef(r) {
+      if (r == null) return '';
+      if (typeof r === 'string') return r.split(/[\\/]/).pop();
+      return String(r.label || r.file || r.name || r.id || JSON.stringify(r));
+    }
+    function faceSwapSourceLabel(src) {
+      if (src === 'face_ref') return 'ảnh mặt đã tải lên';
+      return describeRef(src);
+    }
+    function renderUsedRefs(img) {
+      const el = $('usedRefs');
+      if (!el) return;
+      const refs = img && Array.isArray(img._usedRefs) ? img._usedRefs : null;
+      const swap = img && (img._faceSwap || img.face_swap);
+      const swapLine = swap && swap.source
+        ? `<span class="swap-line"><b>Đã ghép mặt từ:</b> ${esc(faceSwapSourceLabel(swap.source))}</span>`
+        : '';
+      if (!refs && !swapLine) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.classList.remove('hidden');
+      const refLine = !refs ? '' : (refs.length
+        ? `<b>Đã dùng ref:</b> ${esc(refs.map(describeRef).filter(Boolean).join(', '))}`
+        : '<b>Đã dùng ref:</b> không dùng ảnh tham chiếu');
+      el.innerHTML = refLine + swapLine;
+    }
+    function handleRunResponse(data, img) {
+      const warnings = Array.isArray(data && data.warnings) ? data.warnings.filter(Boolean) : [];
+      if (warnings.length) addNotice('warn', 'Lưu ý từ máy tạo ảnh', warnings);
+      if (img && data && Array.isArray(data.used_refs)) img._usedRefs = data.used_refs;
+      if (img && data && data.meta) img._faceSwap = data.meta.face_swap || null;
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || res.statusText || 'Lỗi API');
+      return data;
+    }
+
+    // prompt integrity test seam begin
+    function samePromptSnapshot(a, b) {
+      return !!a && !!b
+        && a.prompt === b.prompt
+        && a.addition_vi === b.addition_vi
+        && a.style_id === b.style_id
+        && a.lock_character === b.lock_character
+        && a.lock_nam === b.lock_nam;
+    }
+    function normalizePromptMergeResponse(data) {
+      if (!data || data.ok !== true
+        || typeof data.merged !== 'string' || !data.merged.trim()
+        || typeof data.translated !== 'string' || !data.translated.trim()
+        || typeof data.model !== 'string' || !data.model.trim()) {
+        throw new Error('Phản hồi hòa prompt không đầy đủ.');
+      }
+      return { merged: data.merged.trim(), translated: data.translated.trim(), model: data.model.trim() };
+    }
+    function createPromptIntegrityState() {
+      let revision = 0;
+      let requestId = 0;
+      let preparing = false;
+      let cached = null;
+      let applied = null;
+      return {
+        invalidate() { revision += 1; requestId += 1; cached = null; applied = null; },
+        currentRevision() { return revision; },
+        beginRequest(snapshot) { requestId += 1; cached = null; return { revision, requestId, snapshot: { ...snapshot } }; },
+        requestIsCurrent(token, snapshot) {
+          return !!token && token.revision === revision && token.requestId === requestId
+            && samePromptSnapshot(token.snapshot, snapshot);
+        },
+        setCache(value) { cached = value ? { ...value, snapshot: { ...value.snapshot } } : null; },
+        cacheFor(snapshot) { return cached && samePromptSnapshot(cached.snapshot, snapshot) ? cached : null; },
+        setApplied(value) { applied = value ? { ...value, editorSnapshot: { ...value.editorSnapshot } } : null; },
+        appliedFor(snapshot) { return applied && samePromptSnapshot(applied.editorSnapshot, snapshot) ? applied : null; },
+        acquirePrepare() { if (preparing) return false; preparing = true; return true; },
+        releasePrepare() { preparing = false; },
+      };
+    }
+    // prompt integrity test seam end
+    const promptIntegrity = createPromptIntegrityState();
+    function currentPromptSnapshot() {
+      return {
+        prompt: $('prompt').value,
+        addition_vi: $('promptAddonVi').value,
+        style_id: state.styleId,
+        lock_character: !!$('lockCharacter')?.checked,
+        lock_nam: !!$('lockNam')?.checked,
+      };
+    }
+    function invalidatePromptOperation() {
+      promptIntegrity.invalidate();
+      $('promptAddonEn').textContent = '';
+      $('btnAppendAddon').disabled = true;
+      $('btnTranslateAddon').disabled = false;
+    }
+    async function translatePromptAddon() {
+      const snapshot = currentPromptSnapshot();
+      const prompt_vi = snapshot.addition_vi.trim();
+      if (!prompt_vi) return false;
+      const request = promptIntegrity.beginRequest(snapshot);
+      const button = $('btnTranslateAddon');
+      button.disabled = true;
+      $('promptAddonEn').textContent = 'Đang dịch phần bổ sung…';
+      $('btnAppendAddon').disabled = true;
+      try {
+        const data = await api('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: snapshot.prompt.trim(),
+            prompt_vi,
+            lock_character: snapshot.lock_character,
+            style_id: snapshot.style_id,
+          }),
+        });
+        if (!promptIntegrity.requestIsCurrent(request, currentPromptSnapshot())) return false;
+        const normalized = normalizePromptMergeResponse(data);
+        const cached = {
+          snapshot,
+          ...normalized,
+        };
+        promptIntegrity.setCache(cached);
+        $('promptAddonEn').textContent = data.translated
+          ? 'Đã dịch và hòa vào prompt: ' + data.translated
+          : 'Đã chỉnh prompt theo khóa nhân vật.';
+        $('btnAppendAddon').disabled = !cached.merged;
+        return !!cached.merged;
+      } catch (e) {
+        if (promptIntegrity.requestIsCurrent(request, currentPromptSnapshot())) {
+          $('promptAddonEn').textContent = '';
+          toast('Dịch phần bổ sung lỗi: ' + e.message, 'err');
+        }
+        return false;
+      } finally {
+        if (promptIntegrity.requestIsCurrent(request, currentPromptSnapshot())) button.disabled = false;
+      }
+    }
+    function appendTranslatedAddon(cached = promptIntegrity.cacheFor(currentPromptSnapshot())) {
+      if (!cached || !cached.merged || !samePromptSnapshot(cached.snapshot, currentPromptSnapshot())) return false;
+      const provenance = {
+        version: 1,
+        original_base_prompt: cached.snapshot.prompt,
+        addition_vi: cached.snapshot.addition_vi,
+        translated_addition: cached.translated,
+        merged_result: cached.merged,
+        translator_model: cached.model,
+        snapshot: {
+          style_id: cached.snapshot.style_id,
+          lock_character: cached.snapshot.lock_character,
+          lock_nam: cached.snapshot.lock_nam,
+        },
+      };
+      $('prompt').value = cached.merged;
+      $('promptAddonVi').value = '';
+      $('promptAddonEn').textContent = '';
+      $('btnAppendAddon').disabled = true;
+      promptIntegrity.invalidate();
+      const editorSnapshot = currentPromptSnapshot();
+      promptIntegrity.setApplied({ provenance, editorSnapshot, merged: cached.merged });
+      updateAdvancedSummaries();
+      return true;
+    }
+    async function generateFromPromptArea() {
+      return prepareAndSubmitGenerate();
+    }
+    $('btnTranslateAddon').onclick = async () => {
+      const prompt_vi = $('promptAddonVi').value.trim();
+      if (!prompt_vi) { toast('Nhập phần muốn bổ sung bằng tiếng Việt trước.', 'err'); return; }
+      await translatePromptAddon();
+    };
+    $('btnAppendAddon').onclick = () => {
+      if (appendTranslatedAddon()) toast('Đã áp dụng prompt đã được model local chỉnh.', 'ok');
+    };
+    ['prompt', 'promptAddonVi', 'lockCharacter', 'lockNam'].forEach((id) => {
+      $(id)?.addEventListener(id.startsWith('lock') ? 'change' : 'input', invalidatePromptOperation);
+    });
+
+    function queueLen() {
+      return state.generateQueue.length + state.img2imgQueue.length;
+    }
+
+    function queueJobLabel(kind, body) {
+      const prompt = ((body && body.prompt) || '').trim().replace(/\s+/g, ' ');
+      const short = prompt ? (prompt.length > 48 ? prompt.slice(0, 48) + '…' : prompt) : '(không mô tả)';
+      if (kind === 'img2img') return { title: 'Img2Img', detail: short };
+      return { title: 'Tạo ảnh', detail: short };
+    }
+
+    function enqueueJob(kind, body, note) {
+      const id = `q${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      const info = queueJobLabel(kind, body);
+      const job = {
+        id,
+        kind,
+        title: info.title,
+        detail: note || info.detail,
+        thumb: (kind === 'img2img' && body && body.image_base64) ? body.image_base64 : '',
+        body,
+      };
+      if (kind === 'img2img') state.img2imgQueue.push(job);
+      else state.generateQueue.push(job);
+      updateQueueUi(state.busy ? (state.busyLabel || 'Đang chạy') : '');
+      return job;
+    }
+
+    function removeQueuedJob(id) {
+      const before = queueLen();
+      state.generateQueue = state.generateQueue.filter((j) => j && j.id !== id);
+      state.img2imgQueue = state.img2imgQueue.filter((j) => j && j.id !== id);
+      if (queueLen() === before) {
+        toast('Không tìm thấy lượt này trong hàng chờ', 'err');
+        return;
+      }
+      updateQueueUi(state.busy ? (state.busyLabel || 'Đang chạy') : '');
+      toast('Đã bỏ 1 lượt khỏi hàng chờ', 'ok');
+    }
+
+    function isQueuePanelOpen() {
+      const panel = $('queuePanel');
+      return !!(panel && panel.classList.contains('open'));
+    }
+
+    function setQueuePanelOpen(on) {
+      const panel = $('queuePanel');
+      const btn = $('workspaceQueue');
+      if (!panel) return;
+      panel.classList.toggle('open', !!on);
+      if (btn) {
+        btn.classList.toggle('active', !!on);
+        btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      }
+      if (on) renderQueuePanel();
+    }
+
+    function toggleQueuePanel() {
+      setQueuePanelOpen(!isQueuePanelOpen());
+    }
+
+    function renderQueuePanel() {
+      const panel = $('queuePanel');
+      const list = $('queueList');
+      const countEl = $('queuePanelCount');
+      if (!panel || !list) return;
+      const jobs = []
+        .concat((state.generateQueue || []).map((j) => ({ ...j, kind: j.kind || 'gen' })))
+        .concat((state.img2imgQueue || []).map((j) => ({ ...j, kind: j.kind || 'img2img' })));
+      if (countEl) countEl.textContent = String(jobs.length);
+      list.innerHTML = '';
+      if (!jobs.length) {
+        if (state.busy) {
+          const row = document.createElement('div');
+          row.className = 'queue-item';
+          row.innerHTML = `<div class="qi-ph">…</div><div class="qi-meta"><b>Đang chạy</b><span>Lượt hiện tại · dùng nút Dừng để huỷ</span></div>`;
+          list.appendChild(row);
+        } else {
+          list.innerHTML = '<div class="queue-empty">Không có lượt nào đang chờ.</div>';
+        }
+        return;
+      }
+      jobs.forEach((job, idx) => {
+        const row = document.createElement('div');
+        row.className = 'queue-item';
+        const thumb = job.thumb
+          ? `<img src="${esc(job.thumb)}" alt="" />`
+          : `<div class="qi-ph">${job.kind === 'img2img' ? 'I2I' : 'Tạo'}</div>`;
+        row.innerHTML = `${thumb}<div class="qi-meta"><b>#${idx + 1} · ${esc(job.title || job.kind)}</b><span>${esc(job.detail || '')}</span></div>`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'qi-del';
+        del.textContent = '✕';
+        del.title = 'Bỏ lượt này khỏi hàng chờ';
+        del.onclick = () => removeQueuedJob(job.id);
+        row.appendChild(del);
+        list.appendChild(row);
+      });
+    }
+
+    // ----- Đồng hồ đếm giây khi đang chạy -----
+    let busyTicker = null;
+    function fmtElapsed(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+    function busyLine() {
+      const q = queueLen();
+      const label = state.busyLabel || 'Đang chạy…';
+      const time = state.busyStartedAt ? fmtElapsed(Date.now() - state.busyStartedAt) : '';
+      return `${label}${time ? ' · ' + time : ''}${q ? ` · ${q} lượt chờ` : ''}`;
+    }
+    function setGoButton(btn, label, sub, busy) {
+      if (!btn) return;
+      const l = btn.querySelector('.go-label');
+      const s = btn.querySelector('.go-sub');
+      if (l) l.textContent = label; else btn.textContent = label;
+      if (s) s.textContent = sub || '';
+      btn.classList.toggle('is-busy', !!busy);
+    }
+    function updateClocks() {
+      const q = queueLen();
+      const line = state.busy ? busyLine() : '';
+      // Nút lớn đã hiện đồng hồ; dòng dưới nút chỉ nhắc hàng chờ để không lặp.
+      const hint = state.busy ? (q ? `${q} lượt đang chờ · bấm thêm để xếp tiếp` : 'Bấm thêm để xếp lượt tiếp theo vào hàng chờ') : '';
+      ['genTimer', 'i2iTimer'].forEach((id) => { if ($(id)) $(id).textContent = hint; });
+      if ($('developTimer')) $('developTimer').textContent = line;
+      const veil = $('busyVeil');
+      if (veil) {
+        veil.classList.toggle('hidden', !state.busy);
+        if (state.busy) {
+          $('busyClock').textContent = state.busyStartedAt ? fmtElapsed(Date.now() - state.busyStartedAt) : '0:00';
+          $('busyLabel').textContent = state.busyLabel || 'Đang chạy…';
+          $('busyQueue').textContent = q ? `Còn ${q} lượt trong hàng chờ` : '';
+        }
+      }
+      if (state.busy) {
+        const sub = `${state.busyLabel || 'Đang chạy'} ${state.busyStartedAt ? fmtElapsed(Date.now() - state.busyStartedAt) : ''}${q ? ` · chờ ${q}` : ''}`;
+        setGoButton($('btnGenerate'), 'Thêm vào hàng chờ', sub, true);
+        setGoButton($('btnImg2Img'), 'Thêm vào hàng chờ', sub, true);
+      }
+    }
+
+    function updateQueueUi(label = '') {
+      const q = queueLen();
+      const genBtn = $('btnGenerate');
+      const i2iBtn = $('btnImg2Img');
+      if (label) state.busyLabel = label;
+      if (state.busy) {
+        genBtn.title = 'Đang chạy; bấm tiếp để xếp thêm lượt tạo ảnh';
+        i2iBtn.title = 'Đang chạy; bấm tiếp để xếp thêm lượt Img2Img';
+      } else {
+        setGoButton(genBtn, 'Tạo ảnh', '', false);
+        genBtn.title = 'Tạo ảnh (Enter)';
+        setGoButton(i2iBtn, 'Tạo từ ảnh gốc', '', false);
+        i2iBtn.title = 'Tạo từ ảnh gốc (Enter)';
+      }
+      updateClocks();
+      if ($('btnDevelop')) {
+        $('btnDevelop').disabled = false;
+        $('btnDevelop').textContent = state.busy
+          ? `Thêm vào hàng chờ · đang chờ ${q}`
+          : (state.developMode === 'variants' ? 'Viết biến thể' : 'Chạy phát triển');
+      }
+      if ($('workspaceQueueText')) {
+        $('workspaceQueueText').textContent = state.busy
+          ? `Đang chạy · chờ ${q}`
+          : (q ? `Chờ ${q}` : 'Hàng chờ trống');
+      }
+      renderQueuePanel();
+    }
+
+    function runNextQueuedJob() {
+      if (state.busy) return;
+      if (state.generateQueue.length) {
+        const next = state.generateQueue.shift();
+        updateQueueUi();
+        toast(`Chạy lượt tạo ảnh kế tiếp · còn ${queueLen()} chờ`);
+        const body = next && next.body ? next.body : next;
+        setTimeout(() => runGenerate(body), 60);
+        return;
+      }
+      if (state.img2imgQueue.length) {
+        const next = state.img2imgQueue.shift();
+        updateQueueUi();
+        toast(`Chạy Img2Img kế tiếp · còn ${queueLen()} chờ`);
+        const body = next && next.body ? next.body : next;
+        setTimeout(() => runImg2Img(body), 60);
+      }
+    }
+
+    function viewableHistory() {
+      return state.history.filter((it) => it && it.kind !== 'video');
+    }
+
+    function syncPreviewNavButtons() {
+      const list = viewableHistory();
+      const idx = list.findIndex((it) => it.filename === state.lastItem?.filename);
+      const prev = $('btnPrevImg');
+      const next = $('btnNextImg');
+      if (prev) prev.disabled = list.length < 2 || idx <= 0;
+      if (next) next.disabled = list.length < 2 || idx < 0 || idx >= list.length - 1;
+    }
+
+    function navigateHistory(delta) {
+      const list = viewableHistory();
+      if (!list.length) return;
+      let idx = list.findIndex((it) => it.filename === state.lastItem?.filename);
+      if (idx < 0) idx = 0;
+      const nextIdx = Math.max(0, Math.min(list.length - 1, idx + delta));
+      if (nextIdx === idx && state.lastItem?.filename === list[nextIdx].filename) return;
+      const item = list[nextIdx];
+      // Giữ vị trí cuộn trang — không scrollIntoView thumbnail (tránh kéo cả trang theo ảnh nhỏ)
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+      showResult(item);
+      if (item.url) loadSourceFromUrl(item.url);
+      requestAnimationFrame(() => {
+        window.scrollTo(scrollX, scrollY);
+        previewEl?.focus({ preventScroll: true });
+      });
+    }
+
+    function showResult(img) {
+      const box = $('preview');
+      const meta = $('meta');
+      const delBtn = $('btnDeleteCurrent');
+      const prevBtn = $('btnPrevImg');
+      state.lastItem = img || null;
+      // Giữ nút nav + lớp chờ; chỉ thay nội dung ảnh
+      [...box.querySelectorAll(':scope > img, :scope > .empty, :scope > video')].forEach((el) => el.remove());
+      renderUsedRefs(img);
+      if ($('seedFromImage')) $('seedFromImage').disabled = !(img && img.seed != null && img.seed !== '');
+      if (!img) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.innerHTML = '<b>Chưa có ảnh</b>Viết mô tả bên trái rồi bấm Tạo ảnh. Ảnh mới sẽ hiện ở đây.';
+        box.insertBefore(empty, prevBtn || null);
+        meta.textContent = '';
+        renderPromptAudit(null);
+        if (delBtn) delBtn.disabled = true;
+        if ($('btnLoadPrompt')) $('btnLoadPrompt').disabled = true;
+        if ($('btnBeautify')) $('btnBeautify').disabled = true;
+        renderBeautifyCompare(null);
+        if ($('developHint')) $('developHint').textContent = 'Chọn ảnh bên dưới trước';
+        syncPreviewNavButtons();
+        return;
+      }
+      const picture = document.createElement('img');
+      picture.src = img.url;
+      picture.alt = img.filename || '';
+      box.insertBefore(picture, prevBtn || null);
+      renderPromptAudit(img);
+      const bits = [
+        img.style_label || img.style_id || '',
+        img.seed != null ? `mã ${img.seed}` : '',
+        (img.width && img.height) ? `${img.width}×${img.height}` : '',
+        img.filename || '',
+        img.beautify_source ? 'làm đẹp từ ' + img.beautify_source : '',
+      ].filter(Boolean);
+      meta.textContent = bits.join(' · ');
+      if (delBtn) delBtn.disabled = !img.filename;
+      if ($('btnLoadPrompt')) $('btnLoadPrompt').disabled = !img;
+      if ($('btnBeautify')) $('btnBeautify').disabled = !img || !img.filename || state.busy;
+      renderBeautifyCompare(img);
+      if ($('developHint')) {
+        $('developHint').textContent = img
+          ? ((img.style_label || img.style_id || 'style') + (img.filename ? ' · ' + img.filename : ''))
+          : 'Chọn ảnh bên dưới trước';
+      }
+      document.querySelectorAll('#history img').forEach((el) => {
+        el.classList.toggle('active', el.alt === (img.filename || ''));
+      });
+      syncPreviewNavButtons();
+    }
+
+    function renderPromptAudit(img) {
+      const submitted = $('promptAuditSubmitted');
+      const translationWrap = $('promptAuditTranslationWrap');
+      const translation = $('promptAuditTranslation');
+      const encoder = $('promptAuditEncoder');
+      if (!submitted || !translationWrap || !translation || !encoder) return;
+      const receivedPrompt = img && (img.prompt_en || img.source_prompt || img.positive || img.prompt_merged);
+      submitted.textContent = receivedPrompt || 'Chưa có dữ liệu trong metadata ảnh.';
+      const provenance = img && img.prompt_provenance;
+      const translatedAddition = provenance && typeof provenance.translated_addition === 'string'
+        ? provenance.translated_addition
+        : '';
+      translation.textContent = translatedAddition || '';
+      translationWrap.classList.toggle('hidden', !translatedAddition);
+      const fields = Array.isArray(img?.prompt_encoder_inputs) ? img.prompt_encoder_inputs : [];
+      const lines = fields.filter((x) => x && typeof x.text === 'string').map((x) =>
+        `#${String(x.node_id || '?')} ${String(x.class_type || 'Encoder')} · ${String(x.input || 'text')}:\n${x.text}`
+      );
+      encoder.textContent = lines.length ? lines.join('\n\n') : 'Chưa có dữ liệu trong metadata ảnh.';
+    }
+
+    function pickNeighborAfterDelete(filename) {
+      const list = state.history.filter((it) => it.kind !== 'video');
+      const idx = list.findIndex((it) => it.filename === filename);
+      if (idx < 0) return list[0] || null;
+      // Ưu tiên tấm kế bên (sau); hết thì lấy tấm trước; không nhảy về đầu danh sách.
+      return list[idx + 1] || list[idx - 1] || null;
+    }
+
+    async function deleteImage(filename) {
+      const name = (filename || '').trim();
+      if (!name) return false;
+      const wasViewing = state.lastItem?.filename === name;
+      const neighbor = wasViewing ? pickNeighborAfterDelete(name) : null;
+      try {
+        await api('/api/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: name }),
+        });
+        state.history = state.history.filter((it) => it.filename !== name);
+        if (wasViewing) {
+          showResult(neighbor);
+          if (neighbor) {
+            loadSourceFromUrl(neighbor.url);
+          } else {
+            clearSourceImage();
+          }
+        }
+        renderHistory();
+        toast('Đã xóa ảnh khỏi thư mục', 'ok');
+        return true;
+      } catch (e) {
+        toast(`Xóa lỗi: ${e.message}`, 'err');
+        return false;
+      }
+    }
+
+    // ----- Style helpers -----
+    function selectedQwenRefFiles() {
+      return (state.qwenRefs || []).filter((r) => r.enabled).map((r) => r.file);
+    }
+
+    function currentStyle() {
+      return (state.styles || []).find((x) => x.id === state.styleId) || {};
+    }
+
+    function isQwenStyle() {
+      return currentStyle().engine === 'qwen_image21';
+    }
+
+    function isNoctStyle() {
+      return currentStyle().id === '__none__';
+    }
+
+    // Đúng style Viggle Turbo (trước đây hàm cũ dò theo 2 cờ qwen_disable_* nên nhận nhầm Noct Q).
+    function isViggleTurboStyle() {
+      return currentStyle().id === VIGGLE_TURBO_ID;
+    }
+
+    // Style tự tắt khoá danh tính the character (cờ qwen_disable_identity_lock trong styles.json).
+    function isIdentityLockDisabled() {
+      return !!currentStyle().qwen_disable_identity_lock;
+    }
+
+    function denoiseDefaultFor(st) {
+      if (!st) return 0.45;
+      if (st.id === VIGGLE_TURBO_ID) return 0.45;
+      if (st.engine === 'qwen_image21') return 0.62;
+      if (st.engine === 'anima') return 0.5;
+      return 0.45;
+    }
+
+    function pill(text) { return `<span class="pill">${esc(text)}</span>`; }
+
+    function updateAdvancedSummaries() {
+      if (typeof renderFaceNotice === 'function') renderFaceNotice();
+      const qwen = isQwenStyle();
+      const refCount = (state.qwenRefs || []).filter((ref) => ref.enabled).length;
+      const i2iLockHidden = isIdentityLockDisabled() || isNoctStyle();
+      const gen = [];
+      const batch = Number($('batchCount')?.value) || 1;
+      if (batch > 1) gen.push(`${batch} ảnh/lần`);
+      const seed = Number($('seed')?.value);
+      if (Number.isFinite(seed) && seed !== -1) gen.push(`Mã ${seed}`);
+      
+      if (!isNoctStyle() && $('lockNam')?.checked) gen.push('Khóa Nam');
+      if (state.selectedScenes.size) gen.push(`${state.selectedScenes.size} preset`);
+      if (($('promptAddonVi')?.value || '').trim()) gen.push('Có phần bổ sung');
+      if (qwen) gen.push(`${refCount} ảnh mặt`);
+      if (qwen && $('viggleAnchorEnabled')?.checked) gen.push('Ảnh neo');
+      const i2i = [];
+      
+      if (!isNoctStyle() && $('i2iLockNam')?.checked) i2i.push('Khóa Nam');
+      if (qwen) i2i.push(`${refCount} ảnh mặt`);
+      if (qwen && $('viggleAnchorI2iEnabled')?.checked) i2i.push('Ảnh neo');
+      if ($('genAdvancedMeta')) $('genAdvancedMeta').innerHTML = gen.map(pill).join('');
+      if ($('i2iAdvancedMeta')) $('i2iAdvancedMeta').innerHTML = i2i.map(pill).join('');
+      const countText = `(${refCount}/${state.qwenRefMax || 10} đang chọn)`;
+      if ($('qwenRefGenCount')) $('qwenRefGenCount').textContent = countText;
+      if ($('qwenRefI2iCount')) $('qwenRefI2iCount').textContent = countText;
+    }
+
+    function syncQwenRefVisibility() {
+      const qwen = isQwenStyle();
+      ['qwenRefsGenBox', 'qwenRefsI2iBox', 'faceGenBox', 'faceI2iBox', ...(ENABLE_QWEN_NATIVE ? ['qwenModeBox'] : []), 'viggleAnchorBox', 'viggleAnchorI2iBox'].forEach((id) => {
+        const el = $(id);
+        if (el) el.classList.toggle('hidden-by-style', !qwen);
+      });
+      // Tab Tạo ảnh: khoá nhân vật luôn hiện (backend nhận lock ở mọi style, kể cả Noct Q).
+      // Tab Img2Img: style có cờ qwen_disable_identity_lock thì ẩn (backend cũng bỏ lock).
+      const i2iLockLabel = $('i2iLockCharacter') && $('i2iLockCharacter').closest('label');
+      if (i2iLockLabel) i2iLockLabel.classList.toggle('hidden-by-style', isIdentityLockDisabled() || isNoctStyle());
+      ['lockNam', 'i2iLockNam'].forEach((id) => {
+        const input = $(id);
+        const label = input && input.closest('label');
+        if (label) label.classList.toggle('hidden-by-style', isNoctStyle());
+      });
+      const charHint = $('charHint');
+      if (charHint) charHint.classList.toggle('hidden-by-style', isNoctStyle());
+      const turboFaceAnchor = false;  // neo khuôn mặt đã bỏ 06/12/2026 — ảnh neo chỉ là neo hình
+      const i2iAnchorTitle = $('viggleAnchorI2iTitle');
+      const i2iAnchorRoleHint = $('viggleAnchorI2iRoleHint');
+      if (i2iAnchorTitle) i2iAnchorTitle.textContent = turboFaceAnchor
+        ? 'Ảnh neo khuôn mặt (tùy chọn)'
+        : 'Ảnh neo tham chiếu bổ sung (tùy chọn)';
+      if (i2iAnchorRoleHint) i2iAnchorRoleHint.textContent = turboFaceAnchor
+        ? 'Turbo Img2Img: chọn ảnh rõ mặt. Lấy danh tính khuôn mặt từ ảnh neo; giữ dáng, quần áo, khung hình và cảnh theo ảnh nguồn.'
+        : 'Ảnh neo bổ sung dùng làm gợi ý pose, quần áo, ánh sáng hoặc bối cảnh; ảnh nguồn Img2Img vẫn là ảnh chính.';
+      renderDenoise();
+    }
+
+    // Ghi nhớ lựa chọn ref theo từng style (style tắt ref mặc định thì khởi đầu rỗng).
+    function rememberRefSelection() {
+      if (!state.qwenRefs.length || !state.styleId) return;
+      state.refSelByStyle[state.styleId] = new Set(selectedQwenRefFiles());
+    }
+    function applyRefSelectionForStyle() {
+      const st = currentStyle();
+      let sel = state.refSelByStyle[st.id];
+      if (!sel) sel = st.qwen_disable_default_refs ? new Set() : new Set(state.refDefaults);
+      state.qwenRefs.forEach((r) => { r.enabled = sel.has(r.file); });
+    }
+
+    function renderQwenRefs() {
+      const paint = (gridId) => {
+        const box = $(gridId);
+        if (!box) return;
+        box.innerHTML = '';
+        (state.qwenRefs || []).forEach((ref, idx) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'ref-card' + (ref.enabled ? ' on' : '');
+          card.title = ref.label || ref.file;
+          card.setAttribute('aria-pressed', ref.enabled ? 'true' : 'false');
+          card.innerHTML = `<img src="${esc(ref.url)}" alt="${esc(ref.label || '')}" loading="lazy" /><div class="ref-check"></div><div class="ref-tag">${idx + 1}</div>`;
+          card.onclick = () => {
+            ref.enabled = !ref.enabled;
+            renderQwenRefs();
+          };
+          box.appendChild(card);
+        });
+      };
+      paint('qwenRefGridGen');
+      paint('qwenRefGridI2i');
+      rememberRefSelection();
+      syncQwenRefVisibility();
+      updateAdvancedSummaries();
+    }
+
+    async function loadQwenRefs() {
+      try {
+        const data = await api('/api/qwen-refs');
+        const refs = data.refs || [];
+        state.qwenRefMax = Number(data.max) || 10;
+        // Bộ mặc định = các ref server đánh dấu enabled (theo hồ sơ nhân vật); không có thì 2 ảnh đầu.
+        const serverDefaults = refs.filter((r) => r.enabled).map((r) => r.file);
+        state.refDefaults = serverDefaults.length ? serverDefaults : refs.slice(0, 2).map((r) => r.file);
+        state.qwenRefs = refs.map((r) => ({ ...r, enabled: false }));
+        applyRefSelectionForStyle();
+        renderQwenRefs();
+      } catch (e) {
+        console.warn('qwen refs', e);
+      }
+    }
+
+    function onStyleChanged() {
+      if (state.qwenRefs.length) {
+        applyRefSelectionForStyle();
+        renderQwenRefs();
+      }
+      if (!state.denoiseTouched) setDenoise(denoiseDefaultFor(currentStyle()), false);
+    }
+
+    function renderStyles() {
+      if (state.lastRenderedStyleId !== state.styleId) {
+        state.lastRenderedStyleId = state.styleId;
+        onStyleChanged();
+      }
+      const fill = (boxId) => {
+        const box = $(boxId);
+        if (!box) return;
+        box.innerHTML = '';
+        state.styles.forEach((st) => {
+          const el = document.createElement('button');
+          el.type = 'button';
+          const active = st.id === state.styleId;
+          el.className = 'style-card' + (active ? ' active' : '');
+          el.setAttribute('role', 'radio');
+          el.setAttribute('aria-checked', active ? 'true' : 'false');
+          el.dataset.styleId = st.id;
+          const tags = [];
+          if (ENGINE_LABELS[st.engine]) tags.push(`<span class="sc-tag">${esc(ENGINE_LABELS[st.engine])}</span>`);
+          if (st.engine === 'qwen_image21') tags.push('<span class="sc-tag face">Dùng được ảnh mặt</span>');
+          el.innerHTML = `<span class="sc-check" aria-hidden="true"></span><b>${esc(st.label)}</b><span class="sc-desc">${esc(st.desc || st.id)}</span><span class="sc-tags">${tags.join('')}</span>`;
+          el.onclick = () => {
+            if (state.styleId !== st.id) invalidatePromptOperation();
+            state.styleId = st.id;
+            renderStyles();
+          };
+          box.appendChild(el);
+        });
+      };
+      fill('styles');
+      fill('stylesI2i');
+      syncQwenRefVisibility();
+      updateAdvancedSummaries();
+    }
+
+    function renderHistory() {
+      const box = $('history');
+      box.innerHTML = '';
+      const items = state.history.slice(0, 24).filter((item) => item.kind !== 'video');
+      if (!items.length) {
+        box.innerHTML = '<div class="hint" style="grid-column:1/-1">Chưa có ảnh nào. Ảnh bạn tạo sẽ được lưu ở đây.</div>';
+      }
+      items.forEach((item) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'hist-item';
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = item.filename || '';
+        img.loading = 'lazy';
+        img.draggable = true;
+        img.title = 'Bấm xem · dùng làm ảnh gốc Img2Img';
+        img.ondragstart = (e) => {
+          const abs = new URL(item.url, location.origin).href;
+          e.dataTransfer.setData('text/uri-list', abs);
+          e.dataTransfer.setData('text/plain', abs);
+          e.dataTransfer.effectAllowed = 'copy';
+        };
+        img.onclick = () => {
+          showResult(item);
+          loadSourceFromUrl(item.url);
+        };
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'hist-del';
+        del.title = 'Xóa ảnh khỏi thư mục';
+        del.setAttribute('aria-label', 'Xóa ảnh ' + (item.filename || ''));
+        del.innerHTML = '<svg class="ic"><use href="#i-trash"/></svg>';
+        del.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          deleteImage(item.filename);
+        };
+        wrap.appendChild(img);
+        wrap.appendChild(del);
+        box.appendChild(wrap);
+      });
+      if (state.lastItem?.filename) {
+        document.querySelectorAll('#history img').forEach((el) => {
+          el.classList.toggle('active', el.alt === state.lastItem.filename);
+        });
+      }
+    }
+
+    async function refreshStatus() {
+      try {
+        const s = await api('/api/status');
+        $('dot').className = 'dot ' + (s.comfy_ok ? 'ok' : 'bad');
+        const parts = [
+          s.comfy_ok ? 'ComfyUI: đang chạy' : 'ComfyUI: chưa chạy',
+          s.ollama_ok ? 'Ollama (dịch/đọc ảnh): đang chạy' : 'Ollama (dịch/đọc ảnh): chưa chạy',
+          `ComfyUI: ${s.queue_running || 0} đang chạy, ${s.queue_pending || 0} chờ`,
+          `Studio: ${s.studio_running || 0} đang chạy, ${s.studio_waiting || 0} chờ`,
+        ];
+        $('statusText').textContent = s.comfy_ok
+          ? (s.ollama_ok ? 'Sẵn sàng' : 'Sẵn sàng · chưa có bộ dịch')
+          : 'Máy tạo ảnh chưa chạy';
+        $('statusBadge').title = parts.join('\n');
+        if ($('workspaceQueueText') && !state.busy && !queueLen()) {
+          const running = s.queue_running || 0;
+          const pending = s.queue_pending || 0;
+          $('workspaceQueueText').textContent = (running || pending)
+            ? `ComfyUI ${running} chạy · ${pending} chờ`
+            : 'Hàng chờ trống';
+        }
+      } catch (e) {
+        $('dot').className = 'dot bad';
+        $('statusText').textContent = 'Không kết nối được Studio';
+        $('statusBadge').title = String(e && e.message || e);
+      }
+    }
+
+    async function loadStyles() {
+      const data = await api('/api/styles');
+      state.styles = data.styles || [];
+      state.styleId = data.default || state.styles[0]?.id || 'anima_turbo';
+      renderStyles();
+    }
+
+    async function loadCharacters() {
+      try {
+        const data = await api('/api/characters');
+        await api('/api/characters');
+      } catch { /* khoá nhân vật đã bỏ 06/12/2026 — không còn mô tả để hiện */ }
+    }
+
+    function appendPromptChunk(existing, chunk) {
+      const add = String(chunk || '').trim();
+      if (!add) return String(existing || '');
+      const cur = String(existing || '').trim();
+      if (!cur) return add;
+      if (cur.toLowerCase().includes(add.toLowerCase())) return cur;
+      return cur + ', ' + add;
+    }
+    function removePromptChunk(existing, chunk) {
+      const raw = String(chunk || '').trim();
+      if (!raw) return String(existing || '');
+      const parts = String(existing || '').split(/\s*,\s*/).map((s) => s.trim()).filter(Boolean);
+      const drop = new Set(raw.split(/\s*,\s*/).map((s) => s.toLowerCase()));
+      drop.add(raw.toLowerCase());
+      return parts.filter((p) => !drop.has(p.toLowerCase())).join(', ');
+    }
+    function isPartnerSexScene() { return false; }
+    function anyPartnerSexSelected() {
+      return state.scenes.some((sc) => state.selectedScenes.has(sc.id) && isPartnerSexScene(sc));
+    }
+    function renderSceneCats() {
+      const bar = $('sceneCatBar');
+      bar.innerHTML = '';
+      SCENE_CATS.forEach((cat) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'scene-cat' + (state.activeSceneCat === cat ? ' active' : '');
+        b.textContent = cat === 'all' ? 'Tất cả' : cat;
+        b.onclick = () => { state.activeSceneCat = cat; renderSceneCats(); renderScenes(); };
+        bar.appendChild(b);
+      });
+    }
+    function renderScenes() {
+      const box = $('scenesContainer');
+      box.innerHTML = '';
+      const q = state.sceneSearchQuery.toLowerCase().trim();
+      const filtered = state.scenes.filter((sc) => {
+        const matchCat = state.activeSceneCat === 'all' || sc.category === state.activeSceneCat;
+        if (!matchCat) return false;
+        if (!q) return true;
+        return (sc.label || '').toLowerCase().includes(q)
+          || (sc.desc || '').toLowerCase().includes(q)
+          || (sc.prompt || '').toLowerCase().includes(q);
+      });
+      if (!filtered.length) {
+        box.innerHTML = '<div class="hint">Không tìm thấy preset</div>';
+      } else {
+        filtered.forEach((sc) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'scene-chip' + (state.selectedScenes.has(sc.id) ? ' active' : '');
+          chip.textContent = sc.label;
+          chip.title = sc.desc || sc.prompt || '';
+          chip.onclick = () => toggleScene(sc);
+          box.appendChild(chip);
+        });
+      }
+      const n = state.selectedScenes.size;
+      $('sceneCount').textContent = n ? `Đã chọn ${n}` : 'Chưa chọn';
+      updateAdvancedSummaries();
+    }
+    function toggleScene(sc) {
+      if (state.selectedScenes.has(sc.id)) {
+        state.selectedScenes.delete(sc.id);
+        $('prompt').value = removePromptChunk($('prompt').value, sc.prompt);
+        toast(`Đã gỡ preset «${sc.label}»`);
+      } else {
+        state.selectedScenes.add(sc.id);
+        $('prompt').value = appendPromptChunk($('prompt').value, sc.prompt);
+        toast(`Đã thêm preset «${sc.label}»`, 'ok');
+      }
+      invalidatePromptOperation();
+      renderScenes();
+    }
+    function clearScenes() {
+      state.scenes.forEach((sc) => {
+        if (state.selectedScenes.has(sc.id)) {
+          $('prompt').value = removePromptChunk($('prompt').value, sc.prompt);
+        }
+      });
+      state.selectedScenes.clear();
+      invalidatePromptOperation();
+      renderScenes();
+      toast('Đã bỏ chọn preset');
+    }
+    async function loadScenes() {
+      const data = await api('/api/scenes');
+      state.scenes = data.scenes || [];
+      renderSceneCats();
+      renderScenes();
+    }
+
+    async function loadHistory() {
+      try {
+        const data = await api('/api/history');
+        const keepRefs = new Map(state.history.filter((it) => it && it._usedRefs).map((it) => [it.filename, it._usedRefs]));
+        const keepSwap = new Map(state.history.filter((it) => it && it._faceSwap).map((it) => [it.filename, it._faceSwap]));
+        state.history = (data.items || []).map((it) => {
+          let out = keepRefs.has(it.filename) ? { ...it, _usedRefs: keepRefs.get(it.filename) } : it;
+          if (keepSwap.has(it.filename)) out = { ...out, _faceSwap: keepSwap.get(it.filename) };
+          return out;
+        });
+        renderHistory();
+        if (state.history[0] && state.history[0].kind !== 'video') {
+          showResult(state.history[0]);
+        } else if (!state.history.length) {
+          showResult(null);
+        }
+      } catch (_) {}
+    }
+
+    // ----- Tabs — chỉ đổi panel trái; kết quả + thư viện bên phải giữ nguyên -----
+    function setTab(name) {
+      const tab = name === 'i2i' ? 'i2i' : 'gen';
+      document.querySelectorAll('.tab').forEach((b) => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $('panel-gen').classList.toggle('hidden', tab !== 'gen');
+      $('panel-i2i').classList.toggle('hidden', tab !== 'i2i');
+      store.set('cps_tab', tab);
+    }
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.onclick = () => setTab(btn.dataset.tab);
+    });
+
+    // ----- Khung ảnh (aspect) -----
+    function setAspect(a) {
+      state.aspect = ['portrait', 'square', 'landscape'].includes(a) ? a : 'portrait';
+      document.querySelectorAll('#aspectSeg .aspect-btn').forEach((b) => {
+        const on = b.dataset.aspect === state.aspect;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      store.set('cps_aspect', state.aspect);
+    }
+    document.querySelectorAll('#aspectSeg .aspect-btn').forEach((b) => {
+      b.onclick = () => setAspect(b.dataset.aspect);
+    });
+
+    // ----- Mức thay đổi (denoise) + cách sửa ảnh Qwen -----
+    function describeDenoise(v) {
+      if (v < 0.3) return 'giữ gần như nguyên';
+      if (v < 0.5) return 'thay đổi nhẹ';
+      if (v < 0.7) return 'thay đổi vừa';
+      if (v < 0.88) return 'thay đổi rõ';
+      return 'gần như vẽ lại';
+    }
+    function isNativeEditActive() {
+      return isQwenStyle() && state.qwenEditMode === 'native';
+    }
+    function setDenoise(v, touched) {
+      const n = Math.min(1, Math.max(0.05, Math.round(Number(v) * 100) / 100));
+      if (!Number.isFinite(n)) return;
+      state.denoise = n;
+      if (touched) state.denoiseTouched = true;
+      renderDenoise();
+    }
+    function renderDenoise() {
+      const slider = $('denoise');
+      if (!slider) return;
+      const native = isNativeEditActive();
+      const shown = native ? 1 : state.denoise;
+      slider.value = String(shown);
+      slider.disabled = native;
+      slider.style.setProperty('--fill', `${((shown - 0.05) / 0.95) * 100}%`);
+      $('denoiseSliderBox').classList.toggle('is-locked', native);
+      $('denoiseVal').innerHTML = `${shown.toFixed(2)}<small>${esc(describeDenoise(shown))}</small>`;
+      const chipBox = $('denoiseChips');
+      if (chipBox && !chipBox.children.length) {
+        DENOISE_CHIPS.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip';
+          b.dataset.v = String(c.v);
+          b.textContent = `${c.label} · ${c.v.toFixed(2)}`;
+          b.onclick = () => setDenoise(c.v, true);
+          chipBox.appendChild(b);
+        });
+      }
+      chipBox?.querySelectorAll('.chip').forEach((b) => {
+        b.disabled = native;
+        b.classList.toggle('active', !native && Math.abs(Number(b.dataset.v) - state.denoise) < 0.005);
+      });
+      const note = $('denoiseNote');
+      const def = denoiseDefaultFor(currentStyle());
+      if (native) {
+        note.innerHTML = 'Chế độ «Thay mặt theo ảnh ref» luôn dùng mức 1.0 — thanh trượt tạm khoá.';
+      } else if (!state.denoiseTouched || Math.abs(state.denoise - def) < 0.005) {
+        note.innerHTML = `Mức gợi ý cho phong cách này: ${def.toFixed(2)}. Thấp = giống ảnh gốc hơn, cao = đổi nhiều hơn.`;
+      } else {
+        note.innerHTML = `Đang dùng mức bạn chọn. <button type="button" class="linkish" id="denoiseReset">Về mức gợi ý ${def.toFixed(2)}</button>`;
+        $('denoiseReset').onclick = () => { state.denoiseTouched = false; setDenoise(def, false); };
+      }
+    }
+    $('denoise').addEventListener('input', (e) => setDenoise(e.target.value, true));
+    // 09/10: đo ArcFace — native (denoise 1.0) phá cảnh + mặt 0.30; tạm ẩn tới khi có bước ghép mặt riêng.
+    var ENABLE_QWEN_NATIVE = false; // var: tránh TDZ nếu hàm ẩn/hiện chạy trước dòng này
+    function setQwenEditMode(m) {
+      state.qwenEditMode = (ENABLE_QWEN_NATIVE && m === 'native') ? 'native' : 'vae';
+      document.querySelectorAll('#qwenModeSeg button').forEach((b) => {
+        const on = b.dataset.qmode === state.qwenEditMode;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      store.set('cps_qwen_edit_mode', state.qwenEditMode);
+      renderDenoise();
+    }
+    document.querySelectorAll('#qwenModeSeg button').forEach((b) => {
+      b.onclick = () => setQwenEditMode(b.dataset.qmode);
+    });
+
+    // ----- Ảnh khuôn mặt của tôi (dùng chung 2 tab) -----
+    function renderFaceRef() {
+      [['faceGenBox', 'faceGenPreview', 'faceGenClear'], ['faceI2iBox', 'faceI2iPreview', 'faceI2iClear']].forEach(([boxId, prevId, clearId]) => {
+        const box = $(boxId);
+        const prev = $(prevId);
+        if (!box || !prev) return;
+        const has = !!state.faceRefDataUrl;
+        box.querySelector('[data-face-box]').classList.toggle('has-face', has);
+        prev.innerHTML = has
+          ? `<img src="${esc(state.faceRefDataUrl)}" alt="Ảnh khuôn mặt đã tải" />`
+          : '<svg class="ic"><use href="#i-face"/></svg>';
+        box.querySelector('[data-face-title]').textContent = has ? (state.faceRefName || 'Đã có ảnh mặt') : 'Chưa có ảnh mặt';
+        box.querySelector('[data-face-upload-label]').textContent = has ? 'Đổi ảnh' : 'Tải ảnh lên';
+        $(clearId).disabled = !has;
+      });
+      renderFaceNotice();
+    }
+    function bindFaceUpload(fileId, clearId) {
+      const input = $(fileId);
+      if (input) input.onchange = () => {
+        const file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        if (!(file.type || '').startsWith('image/')) { toast('Chọn file ảnh (png/jpg/webp…).', 'err'); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.faceRefDataUrl = String(reader.result || '');
+          state.faceRefName = file.name;
+          renderFaceRef();
+          toast('Đã nhận ảnh khuôn mặt', 'ok');
+        };
+        reader.onerror = () => toast('Không đọc được ảnh khuôn mặt.', 'err');
+        reader.readAsDataURL(file);
+      };
+      const clear = $(clearId);
+      if (clear) clear.onclick = () => {
+        state.faceRefDataUrl = null;
+        state.faceRefName = '';
+        renderFaceRef();
+        toast('Đã xoá ảnh khuôn mặt');
+      };
+    }
+    // Ảnh mặt tải lên: luôn hiện ngay trên nút tạo để khỏi quên (09/10).
+    function renderFaceNotice() {
+      const show = !!state.faceRefDataUrl && isQwenStyle();
+      document.querySelectorAll('[data-face-notice]').forEach((el) => {
+        el.hidden = !show;
+        if (!show) return;
+        el.querySelector('img').src = state.faceRefDataUrl;
+        el.querySelector('span').textContent = 'Đang ghép mặt từ ảnh tải lên: ' + (state.faceRefName || 'ảnh mặt') + '';
+      });
+    }
+    document.querySelectorAll('[data-face-notice-clear]').forEach((b) => b.addEventListener('click', () => {
+      state.faceRefDataUrl = null;
+      state.faceRefName = '';
+      renderFaceRef();
+      toast('Đã bỏ ảnh mặt tải lên');
+    }));
+    bindFaceUpload('faceGenFile', 'faceGenClear');
+    bindFaceUpload('faceI2iFile', 'faceI2iClear');
+
+    // ----- Ảnh gốc Img2Img (file máy / URL web / ảnh thư viện) -----
+    const drop = $('drop');
+    const fileInput = $('fileInput');
+    let dragDepth = 0;
+
+    function setSourceDataUrl(dataUrl) {
+      state.imageDataUrl = dataUrl;
+      $('dropPreview').innerHTML = `<img src="${esc(dataUrl)}" alt="Ảnh gốc" />`;
+      drop.classList.add('has-image');
+    }
+    function clearSourceImage() {
+      state.imageDataUrl = null;
+      const prev = $('dropPreview');
+      if (prev) prev.innerHTML = '';
+      drop.classList.remove('has-image');
+    }
+
+    function readFile(file) {
+      if (!file || !(file.type || '').startsWith('image/')) {
+        toast('Chọn file ảnh (png/jpg/webp…).', 'err');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        setSourceDataUrl(reader.result);
+        toast('Đã nhận ảnh gốc', 'ok');
+      };
+      reader.onerror = () => toast('Không đọc được file ảnh.', 'err');
+      reader.readAsDataURL(file);
+    }
+
+    function extractDroppedImageUrl(dt) {
+      const uriText = (dt.getData('text/uri-list') || dt.getData('text/plain') || '').trim();
+      const uri = uriText.split(/\r?\n/).map((s) => s.trim()).find((s) => /^(https?:\/\/|\/|data:image\/)/i.test(s));
+      if (uri) return uri;
+      const html = dt.getData('text/html') || '';
+      if (html) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const img = doc.querySelector('img[src]');
+        if (img?.src) return img.src;
+      }
+      return '';
+    }
+
+    async function loadSourceFromUrl(url) {
+      if (!url) return;
+      if (url.startsWith('data:image/')) {
+        setSourceDataUrl(url);
+        toast('Đã nhận ảnh gốc', 'ok');
+        return;
+      }
+      try {
+        // Ảnh cùng máy (/output/...) đọc thẳng, không qua fetch-image
+        if (url.startsWith('/') || url.startsWith(location.origin)) {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('Không tải được ảnh local');
+          const blob = await res.blob();
+          readFile(new File([blob], 'source.png', { type: blob.type || 'image/png' }));
+          return;
+        }
+        toast('Đang lấy ảnh từ link…');
+        const data = await api('/api/fetch-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        if (!data.data_url) throw new Error('API không trả ảnh');
+        setSourceDataUrl(data.data_url);
+        toast('Đã nhận ảnh gốc', 'ok');
+      } catch (e) {
+        toast(`Kéo thả lỗi: ${e.message}`, 'err');
+      }
+    }
+
+    drop.addEventListener('click', (e) => {
+      if (e.target === fileInput) return;
+      fileInput.click();
+    });
+    drop.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || (e.key === 'Enter' && !state.imageDataUrl)) {
+        e.preventDefault();
+        e.stopPropagation();
+        fileInput.click();
+      }
+    });
+    drop.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragDepth += 1;
+      drop.classList.add('drag');
+    });
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      drop.classList.add('drag');
+    });
+    drop.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) drop.classList.remove('drag');
+    });
+    drop.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragDepth = 0;
+      drop.classList.remove('drag');
+      const files = [...(e.dataTransfer?.files || [])].filter((f) => (f.type || '').startsWith('image/'));
+      if (files.length) {
+        readFile(files[0]);
+        return;
+      }
+      const url = extractDroppedImageUrl(e.dataTransfer);
+      if (url) {
+        await loadSourceFromUrl(url);
+        return;
+      }
+      toast('Không đọc được ảnh kéo thả. Thử chọn file hoặc kéo từ thư viện bên phải.', 'err');
+    });
+    // Chặn browser mở ảnh khi thả ngoài khung
+    ['dragover', 'drop'].forEach((ev) => {
+      window.addEventListener(ev, (e) => {
+        if (!drop.contains(e.target)) return;
+        e.preventDefault();
+      });
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files?.[0]) readFile(fileInput.files[0]);
+      fileInput.value = '';
+    });
+    fileInput.addEventListener('click', (e) => e.stopPropagation());
+
+    function scrollToStageOnMobile() {
+      try {
+        if (window.matchMedia('(max-width: 1080px)').matches) {
+          $('panel-library').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } catch (_) {}
+    }
+
+    async function runGenerate(body) {
+      setBusy(true, 'Đang tạo ảnh');
+      clearNotices();
+      try {
+        const data = await api('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const img = data.images?.[0];
+        handleRunResponse(data, img);
+        if (img) {
+          showResult(img);
+          state.history.unshift(img);
+          renderHistory();
+        }
+        toast('Đã tạo xong ảnh', 'ok');
+        await loadHistory();
+      } catch (e) {
+        addNotice('err', 'Tạo ảnh không thành công', [e.message]);
+        toast('Tạo ảnh không thành công', 'err');
+      } finally {
+        setBusy(false);
+        refreshStatus();
+        runNextQueuedJob();
+      }
+    }
+
+    async function runImg2Img(body) {
+      setBusy(true, 'Đang biến đổi ảnh');
+      clearNotices();
+      try {
+        const data = await api('/api/img2img', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const img = data.images?.[0];
+        handleRunResponse(data, img);
+        if (img) {
+          showResult(img);
+          state.history.unshift(img);
+          renderHistory();
+        }
+        toast('Img2Img xong', 'ok');
+        await loadHistory();
+      } catch (e) {
+        addNotice('err', 'Img2Img không thành công', [e.message]);
+        toast('Img2Img không thành công', 'err');
+      } finally {
+        setBusy(false);
+        refreshStatus();
+        runNextQueuedJob();
+      }
+    }
+
+    function setBusy(on, label = '') {
+      const was = state.busy;
+      state.busy = !!on;
+      if ($('btnBeautify')) $('btnBeautify').disabled = state.busy || !state.lastItem?.filename;
+      if (state.busy) {
+        if (!was || !state.busyStartedAt) state.busyStartedAt = Date.now();
+        if (!busyTicker) busyTicker = setInterval(updateClocks, 1000);
+      } else {
+        state.busyStartedAt = 0;
+        state.busyLabel = '';
+        if (busyTicker) { clearInterval(busyTicker); busyTicker = null; }
+      }
+      updateQueueUi(label || '');
+    }
+
+    function addQwenFields(body) {
+      // Hợp đồng API: style engine qwen_image21 → LUÔN gửi đúng list ref đang tick (kể cả []).
+      body.ref_images = selectedQwenRefFiles();
+      if (state.faceRefDataUrl) body.face_ref_base64 = state.faceRefDataUrl;
+      body.face_swap = faceSwapEnabled();
+      return body;
+    }
+
+    // Ghép mặt chính xác (HyperSwap) — một công tắc chung cho tab Tạo ảnh & Img2Img, nhớ localStorage.
+    function faceSwapEnabled() {
+      return store.get('cps_face_swap') !== '0';
+    }
+    function setFaceSwap(on) {
+      store.set('cps_face_swap', on ? '1' : '0');
+      document.querySelectorAll('input[data-face-swap]').forEach((el) => { el.checked = !!on; });
+    }
+
+    function snapshotGenerateBody(promptValue, lockReconciled, provenance) {
+      const body = {
+        prompt: promptValue != null ? String(promptValue).trim() : (($('prompt') && $('prompt').value.trim()) || ''),
+        prompt_lock_reconciled: !!lockReconciled,
+        style_id: state.styleId,
+        lock_character: !!($('lockCharacter') && $('lockCharacter').checked),
+        lock_nam: !!($('lockNam') && $('lockNam').checked),
+        batch_count: Number(($('batchCount') && $('batchCount').value) || 1) || 1,
+        seed: Number(($('seed') && $('seed').value) || -1),
+        aspect: state.aspect,
+        upscale: false,
+      };
+      if (provenance) body.prompt_provenance = provenance;
+      if (isQwenStyle()) {
+        addQwenFields(body);
+        if ($('viggleAnchorEnabled')?.checked && state.viggleAnchorDataUrl) {
+          body.anchor_image = state.viggleAnchorDataUrl;
+        }
+      }
+      return body;
+    }
+
+    function snapshotImg2ImgBody() {
+      const extra = ($('i2iPrompt') && $('i2iPrompt').value.trim()) || '';
+      const qwen = isQwenStyle();
+      const native = qwen && state.qwenEditMode === 'native';
+      const body = {
+        image_base64: state.imageDataUrl,
+        prompt: extra,
+        source_prompt: state.lastItem ? cleanHistoryPrompt(state.lastItem) : '',
+        style_id: state.styleId,
+        lock_character: !isIdentityLockDisabled() && !!($('i2iLockCharacter') && $('i2iLockCharacter').checked),
+        lock_nam: !!($('i2iLockNam') && $('i2iLockNam').checked),
+        creative_mode: extra ? 'after_scene' : '',
+        // Mức thay đổi do người dùng chọn (khởi tạo theo style); chế độ native backend dùng 1.0.
+        denoise: native ? 1 : state.denoise,
+        upscale: false,
+      };
+      if (qwen) {
+        body.qwen_edit_mode = state.qwenEditMode;
+        addQwenFields(body);
+        if ($('viggleAnchorI2iEnabled')?.checked && state.viggleAnchorI2iDataUrl) {
+          body.anchor_image = state.viggleAnchorI2iDataUrl;
+        }
+      }
+      return body;
+    }
+
+    async function prepareAndSubmitGenerate() {
+      if (!promptIntegrity.acquirePrepare()) return;
+      const generateButton = $('btnGenerate');
+      if (generateButton) generateButton.disabled = true;
+      try {
+        let snapshot = currentPromptSnapshot();
+        if (snapshot.addition_vi.trim()) {
+          let cached = promptIntegrity.cacheFor(snapshot);
+          if (!cached) {
+            const beforeRevision = promptIntegrity.currentRevision();
+            const translated = await translatePromptAddon();
+            if (!translated) {
+              if (promptIntegrity.currentRevision() !== beforeRevision
+                || !samePromptSnapshot(snapshot, currentPromptSnapshot())) {
+                toast('Nội dung đã đổi, anh hòa lại trước khi tạo ảnh.', 'err');
+              }
+              return;
+            }
+            if (promptIntegrity.currentRevision() !== beforeRevision
+              || !samePromptSnapshot(snapshot, currentPromptSnapshot())) {
+              toast('Nội dung đã đổi, anh hòa lại trước khi tạo ảnh.', 'err');
+              return;
+            }
+            snapshot = currentPromptSnapshot();
+            cached = promptIntegrity.cacheFor(snapshot);
+          }
+          if (!cached || !samePromptSnapshot(cached.snapshot, snapshot)) return;
+          if (!appendTranslatedAddon(cached)) return;
+          snapshot = currentPromptSnapshot();
+        }
+        const applied = promptIntegrity.appliedFor(snapshot);
+        const provenance = applied && applied.merged === snapshot.prompt
+          ? applied.provenance
+          : null;
+        const body = snapshotGenerateBody(
+          snapshot.prompt,
+          !!(provenance && provenance.snapshot.lock_character),
+          provenance,
+        );
+        if (!body.prompt && !body.lock_character) {
+          toast('Viết mô tả ảnh trước.', 'err');
+          $('prompt').focus();
+          return;
+        }
+        if (state.busy) {
+          enqueueJob('gen', body);
+          toast(`Đã xếp vào hàng chờ · ${queueLen()} lượt chờ`, 'ok');
+          return;
+        }
+        scrollToStageOnMobile();
+        runGenerate(body);
+      } catch (e) {
+        console.error(e);
+        toast(`Tạo ảnh lỗi: ${e.message || e}`, 'err');
+      } finally {
+        promptIntegrity.releasePrepare();
+        if (generateButton) generateButton.disabled = false;
+      }
+    }
+
+    // Generate — bấm lúc đang chạy = xếp hàng chờ
+    $('btnGenerate').onclick = prepareAndSubmitGenerate;
+
+    // Img2Img — bấm lúc đang chạy = xếp hàng chờ (giữ nguyên ảnh gốc lúc xếp)
+    $('btnImg2Img').onclick = () => {
+      try {
+        if (!state.imageDataUrl) {
+          toast('Chọn ảnh gốc trước (kéo thả hoặc bấm một ảnh trong thư viện).', 'err');
+          drop.focus();
+          return;
+        }
+        const body = snapshotImg2ImgBody();
+        if (state.busy) {
+          enqueueJob('img2img', body);
+          toast(`Đã xếp Img2Img · ${queueLen()} lượt chờ`, 'ok');
+          return;
+        }
+        scrollToStageOnMobile();
+        runImg2Img(body);
+      } catch (e) {
+        console.error(e);
+        toast(`Img2Img lỗi: ${e.message || e}`, 'err');
+      }
+    };
+
+    if ($('workspaceQueue')) {
+      $('workspaceQueue').onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleQueuePanel();
+      };
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = $('queueWrap');
+      const panel = $('queuePanel');
+      if (!wrap || !panel || !panel.classList.contains('open')) return;
+      if (wrap.contains(e.target)) return;
+      setQueuePanelOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isQueuePanelOpen()) setQueuePanelOpen(false);
+    });
+
+    $('btnClearQueue').onclick = async () => {
+      const btn = $('btnClearQueue');
+      btn.disabled = true;
+      try {
+        state.generateQueue = [];
+        state.img2imgQueue = [];
+        updateQueueUi(state.busy ? (state.busyLabel || 'Đang chạy') : '');
+        await api('/api/clear-queue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        toast('Đã dừng và xoá hàng chờ Studio + ComfyUI', 'ok');
+        await refreshStatus();
+      } catch (e) {
+        toast(`Dừng/xoá hàng chờ lỗi: ${e.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    // ✨ Làm đẹp: hiện ảnh gốc cạnh ảnh đã làm đẹp để bấm so sánh
+    function renderBeautifyCompare(img) {
+      const box = $('beautifyCompare');
+      if (!box) return;
+      box.innerHTML = '';
+      const srcName = img && img.beautify_source;
+      if (!srcName) { box.classList.add('hidden'); return; }
+      const mk = (label, url, name, on) => {
+        const fig = document.createElement('figure');
+        const im = document.createElement('img');
+        im.src = url;
+        im.alt = name;
+        im.className = on ? 'on' : '';
+        im.title = 'Bấm để xem ' + label.toLowerCase();
+        im.onclick = () => {
+          const found = state.history.find((it) => it.filename === name);
+          showResult(found || { filename: name, url, style_label: '', beautify_source: '' });
+        };
+        const cap = document.createElement('span');
+        cap.textContent = label;
+        fig.appendChild(im);
+        fig.appendChild(cap);
+        return fig;
+      };
+      box.appendChild(mk('Ảnh gốc', '/output/' + encodeURIComponent(srcName), srcName, false));
+      box.appendChild(mk('Đã làm đẹp', img.url, img.filename, true));
+      box.classList.remove('hidden');
+    }
+
+    async function runBeautify() {
+      const cur = state.lastItem;
+      if (!cur || !cur.filename || state.busy) return;
+      if (cur.kind === 'video') { toast('Chỉ làm đẹp được ảnh, không phải clip.', 'err'); return; }
+      setBusy(true, 'Đang làm đẹp ảnh (phóng 1,5× + sửa mặt/tay)');
+      clearNotices();
+      try {
+        const data = await api('/api/beautify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: cur.filename }),
+        });
+        const img = data.images?.[0];
+        if (img) {
+          state.history.unshift(img);
+          renderHistory();
+          showResult(img);
+        }
+        toast(`Làm đẹp xong${data.seconds ? ' · ' + Math.round(data.seconds) + ' giây' : ''}`, 'ok');
+        await loadHistory();
+      } catch (e) {
+        addNotice('err', 'Làm đẹp không thành công', [e.message]);
+        toast('Làm đẹp không thành công', 'err');
+      } finally {
+        setBusy(false);
+        refreshStatus();
+        runNextQueuedJob();
+      }
+    }
+    $('btnBeautify').onclick = () => runBeautify();
+
+    $('btnDeleteCurrent').onclick = () => {
+      if (state.lastItem?.filename) deleteImage(state.lastItem.filename);
+    };
+
+    function cleanHistoryPrompt(item) {
+      let p = item?.prompt_en || item?.source_prompt || item?.prompt_merged || item?.positive || '';
+      p = String(p).replace(/,\s*current scene context:.*$/is, '');
+      p = p.replace(/keep every person from the source image[^,]*(?:,\s*)?/gi, '');
+      p = p.replace(/same number of people[^,]*(?:,\s*)?/gi, '');
+      p = p.replace(/1boy adult man if a man is in the source[^,]*(?:,\s*)?/gi, '');
+      p = p.replace(/do not turn the man into a woman[^,]*(?:,\s*)?/gi, '');
+      p = p.replace(/do not clone the woman's face onto the man[^,]*(?:,\s*)?/gi, '');
+      p = p.replace(/the woman has \([^)]+\)(?:,\s*)?/gi, '');
+      p = p.replace(/,?\s*(same camera angle and framing|same outfit and visual identity|the next moment after this scene|the next chronological moment|natural continuation of the story|new subtle action and expression|create the next chronological moment after the source image|visibly change the action, expression and immediate scene state|do not recreate the exact same frozen moment|do not repeat the source pose|keep the character[^,]*)/gi, '');
+      p = p.replace(/^(score_9,\s*score_8_up,\s*score_7_up,\s*score_6_up,\s*(?:source_anime,\s*)?(?:rating_explicit,\s*)?(?:adult,\s*)?(?:aged up,\s*)?)+/i, '');
+      p = p.replace(/^(masterpiece,\s*best quality,\s*score_\d+,\s*@\w+,\s*Smo0thL1nes,?\s*)+/gi, '');
+      p = p.replace(/^(masterwork,\s*masterpiece,\s*best quality,\s*detailed,.*?(dynamic angle|aged up),?\s*)+/gi, '');
+      const parts = String(p).split(',').map((s) => s.trim()).filter(Boolean);
+      const seen = new Set();
+      const out = [];
+      for (const part of parts) {
+        const k = part.toLowerCase();
+        if (!seen.has(k)) { seen.add(k); out.push(part); }
+      }
+      return out.join(', ');
+    }
+
+    async function imageToDataUrl(url) {
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Không đọc được ảnh nguồn trong thư viện');
+      const blob = await res.blob();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('Không chuyển được ảnh nguồn'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function switchToGenTab() {
+      setTab('gen');
+    }
+
+    function loadPromptFromItem(item) {
+      if (!item) return false;
+      invalidatePromptOperation();
+      const clean = cleanHistoryPrompt(item);
+      if (clean) $('prompt').value = clean;
+      if (item.style_id) {
+        state.styleId = item.style_id;
+        renderStyles();
+      }
+      switchToGenTab();
+      updateAdvancedSummaries();
+      return !!clean;
+    }
+
+    function renderDevelopPresets() {
+      const box = $('developPresets');
+      if (!box) return;
+      box.innerHTML = '';
+      if (state.developMode === 'camera_set') return;
+      DEVELOP_PRESETS.forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = p.label;
+        b.title = p.text;
+        b.onclick = () => {
+          const cur = $('developDirection').value.trim();
+          $('developDirection').value = cur && !cur.toLowerCase().includes(p.text.toLowerCase())
+            ? cur + ', ' + p.text
+            : (cur || p.text);
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function setDevelopMode(mode) {
+      state.developMode = mode;
+      document.querySelectorAll('#developModes .mode-chip').forEach((el) => {
+        el.classList.toggle('active', el.dataset.mode === mode);
+      });
+      $('developModeHint').textContent = DEVELOP_HINTS[mode] || '';
+      $('developDirectionLabel').textContent = mode === 'camera_set'
+        ? 'Ghi chú thêm (tuỳ chọn, góc máy hệ thống tự đổi)'
+        : (mode === 'variants' ? 'Hướng viết biến thể (tuỳ chọn)' : 'Hướng tiếp theo (tuỳ chọn)');
+      $('developDirection').placeholder = mode === 'variants'
+        ? 'VD: series trên ban công buổi chiều, hơi dirty, giữ outfit…'
+        : 'VD: cô ấy quay lại nhìn camera, đổi góc máy, ánh sáng chiều…';
+      $('btnDevelop').textContent = mode === 'variants' ? 'Viết biến thể' : 'Chạy phát triển';
+      renderDevelopPresets();
+      if (mode !== 'variants') {
+        $('variantList').classList.add('hidden');
+      } else if (state.developVariants.length) {
+        $('variantList').classList.remove('hidden');
+      }
+    }
+
+    function renderVariants(list) {
+      const box = $('variantList');
+      box.innerHTML = '';
+      state.developVariants = list || [];
+      if (!state.developVariants.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      state.developVariants.forEach((v, idx) => {
+        const card = document.createElement('div');
+        card.className = 'variant-card';
+        const title = v.title || `Hướng ${idx + 1}`;
+        const prompt = v.prompt || '';
+        card.innerHTML = `<b>${esc(title)}</b><p title="${esc(prompt)}">${esc(prompt)}</p>`;
+        const row = document.createElement('div');
+        row.className = 'row';
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'btn small';
+        loadBtn.textContent = 'Nạp prompt';
+        loadBtn.onclick = () => {
+          invalidatePromptOperation();
+          $('prompt').value = prompt;
+          if (state.lastItem?.style_id) {
+            state.styleId = state.lastItem.style_id;
+            renderStyles();
+          }
+          switchToGenTab();
+          toast(`Đã nạp «${title}» vào tab Tạo ảnh`, 'ok');
+        };
+        const genBtn = document.createElement('button');
+        genBtn.type = 'button';
+        genBtn.className = 'btn small accent';
+        genBtn.textContent = 'Tạo theo hướng này';
+        genBtn.onclick = () => queueDevelopGenerate(prompt, title);
+        row.appendChild(loadBtn);
+        row.appendChild(genBtn);
+        card.appendChild(row);
+        box.appendChild(card);
+      });
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'btn accent';
+      all.textContent = `Tạo cả ${state.developVariants.length} hướng`;
+      all.onclick = () => {
+        state.developVariants.forEach((v, i) => queueDevelopGenerate(v.prompt, v.title || `Hướng ${i + 1}`, { silent: i > 0 }));
+      };
+      box.appendChild(all);
+    }
+
+    function queueDevelopGenerate(prompt, title, { silent } = {}) {
+      const styleId = state.lastItem?.style_id || state.styleId;
+      const body = {
+        prompt,
+        style_id: styleId,
+        lock_character: $('lockCharacter').checked,
+        lock_nam: !!($('lockNam') && $('lockNam').checked),
+        batch_count: 1,
+        seed: -1,
+        aspect: state.aspect,
+        upscale: false,
+      };
+      const st = (state.styles || []).find((x) => x.id === styleId) || {};
+      if (st.engine === 'qwen_image21') {
+        body.ref_images = (state.refSelByStyle[styleId] ? [...state.refSelByStyle[styleId]] : (st.qwen_disable_default_refs ? [] : [...state.refDefaults]));
+        if (state.faceRefDataUrl) body.face_ref_base64 = state.faceRefDataUrl;
+        body.face_swap = faceSwapEnabled();
+      }
+      if (!body.prompt) {
+        toast('Biến thể trống.', 'err');
+        return;
+      }
+      if (state.busy) {
+        enqueueJob('gen', body, title || 'biến thể');
+        if (!silent) toast(`Đã xếp «${title || 'biến thể'}» · ${queueLen()} lượt chờ`, 'ok');
+        return;
+      }
+      if (!silent) toast(`Đang tạo «${title || 'biến thể'}»…`);
+      runGenerate(body);
+    }
+
+    async function runDevelop() {
+      const item = state.lastItem;
+      if (!item || item.kind === 'video') {
+        toast('Bấm một ảnh trong thư viện trước.', 'err');
+        return;
+      }
+      const mode = state.developMode;
+      const direction = $('developDirection').value.trim();
+      const batch = Math.max(2, Math.min(Number($('developBatch').value) || 4, 8));
+      const useGrok = !$('developGrok') || $('developGrok').checked;
+      let grokBeats = [];
+
+      if (useGrok) {
+        if (mode !== 'camera_set' && !direction) {
+          toast('Ghi hướng để Grok viết prompt (vd: đổi góc máy, thêm mưa).', 'err');
+          $('developDirection').focus();
+          return;
+        }
+        setBusy(true, 'Grok đang viết prompt');
+        try {
+          const data = await api('/api/develop-grok', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              filename: item.filename,
+              prompt: direction,
+              source_prompt: cleanHistoryPrompt(item),
+              creative_mode: mode,
+              batch_count: batch,
+            }),
+          });
+          grokBeats = data.variants || [];
+          if (!grokBeats.length) throw new Error('Grok không trả prompt');
+          if (mode === 'variants') {
+            renderVariants(grokBeats);
+            toast(`Grok viết ${grokBeats.length} hướng prompt`, 'ok');
+            setBusy(false);
+            refreshStatus();
+            runNextQueuedJob();
+            return;
+          }
+          toast(`Grok xong ${grokBeats.length} prompt → Comfy gen`, 'ok');
+          setBusy(false);
+        } catch (e) {
+          setBusy(false);
+          refreshStatus();
+          toast(`Grok phụ prompt lỗi: ${e.message}`, 'err');
+          return;
+        }
+      }
+
+      if (mode === 'variants') {
+        setBusy(true, 'Đang viết biến thể');
+        try {
+          const payload = {
+            filename: item.filename,
+            prompt: cleanHistoryPrompt(item),
+            direction,
+            count: batch,
+            use_vision: true,
+          };
+          const data = await api('/api/develop-variants', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          renderVariants(data.variants || []);
+          toast(`Được ${data.variants?.length || 0} hướng prompt`, 'ok');
+        } catch (e) {
+          toast(`Biến thể lỗi: ${e.message}`, 'err');
+        } finally {
+          setBusy(false);
+          refreshStatus();
+          runNextQueuedJob();
+        }
+        return;
+      }
+
+      const basePrompt = cleanHistoryPrompt(item);
+      if (!basePrompt && mode === 'camera_set') {
+        toast('Ảnh này không có prompt trong metadata — thử Tiếp cảnh hoặc Biến thể.', 'err');
+        return;
+      }
+      let source;
+      try {
+        source = await imageToDataUrl(item.url);
+      } catch (e) {
+        toast(e.message, 'err');
+        return;
+      }
+      setSourceDataUrl(source);
+      if (mode === 'after_scene' && !direction) {
+        toast('Ghi hướng tiếp theo vào ô trên (vd: đổi góc máy, thêm mưa).', 'err');
+        $('developDirection').focus();
+        return;
+      }
+      const prompt = grokBeats.length
+        ? grokBeats[0].prompt
+        : (mode === 'after_scene' ? direction : [basePrompt, direction].filter(Boolean).join(', '));
+      const body = {
+        image_base64: source,
+        prompt,
+        source_prompt: basePrompt,
+        style_id: item.style_id || state.styleId,
+        lock_character: $('lockCharacter').checked,
+        lock_nam: !!($('lockNam') && $('lockNam').checked),
+        batch_count: batch,
+        seed: -1,
+        creative_mode: mode,
+        denoise: mode === 'camera_set' ? 0.62 : 0.78,
+        beats: grokBeats,
+        upscale: false,
+        face_swap: faceSwapEnabled(),
+      };
+      if (state.busy) {
+        enqueueJob('img2img', body, 'phát triển');
+        toast(`Đã xếp phát triển · ${queueLen()} lượt chờ`, 'ok');
+        return;
+      }
+      runImg2Img(body);
+    }
+
+    document.querySelectorAll('#developModes .mode-chip').forEach((btn) => {
+      btn.onclick = () => setDevelopMode(btn.dataset.mode);
+    });
+    $('btnDevelop').onclick = () => runDevelop();
+    $('btnLoadPrompt').onclick = () => {
+      if (!state.lastItem) return;
+      if (loadPromptFromItem(state.lastItem)) toast('Đã nạp mô tả của ảnh vào tab Tạo ảnh', 'ok');
+      else toast('Ảnh này không có mô tả trong metadata.', 'err');
+    };
+    renderDevelopPresets();
+
+    // Mã ngẫu nhiên (seed)
+    $('seedRandom').onclick = () => { $('seed').value = '-1'; updateAdvancedSummaries(); };
+    $('seedFromImage').onclick = () => {
+      const s = state.lastItem && state.lastItem.seed;
+      if (s == null || s === '') return;
+      $('seed').value = String(s);
+      updateAdvancedSummaries();
+      toast(`Đã dùng mã ${s} của ảnh đang xem`, 'ok');
+    };
+    ['batchCount', 'seed', 'promptAddonVi'].forEach((id) => $(id)?.addEventListener('input', updateAdvancedSummaries));
+    ['lockCharacter', 'lockNam', 'i2iLockCharacter', 'i2iLockNam', 'viggleAnchorEnabled', 'viggleAnchorI2iEnabled'].forEach((id) => $(id)?.addEventListener('change', updateAdvancedSummaries));
+
+    // Ảnh lớn: chỉ khi ĐÃ BẤM/focus vào preview mới bắt ↑↓ ←→ — không bắt cả trang (tránh trôi scroll)
+    const previewEl = $('preview');
+    function isPreviewNavTarget(el) {
+      return el === previewEl || (el && previewEl.contains(el));
+    }
+    previewEl.addEventListener('click', (e) => {
+      if (e.target.closest('.preview-nav')) return;
+      previewEl.focus({ preventScroll: true });
+    });
+    $('btnPrevImg').onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateHistory(-1);
+      previewEl.focus({ preventScroll: true });
+    };
+    $('btnNextImg').onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateHistory(1);
+      previewEl.focus({ preventScroll: true });
+    };
+
+    function activeTabIsI2i() {
+      const panel = $('panel-i2i');
+      return !!(panel && !panel.classList.contains('hidden'));
+    }
+
+    function triggerEnterGenerate(e) {
+      if (e.key !== 'Enter') return;
+      if (e.isComposing || e.keyCode === 229) return; // đang gõ bộ gõ tiếng Việt (IME)
+      if (e.target && e.target.isContentEditable) return;
+      const id = (e.target && e.target.id) || '';
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const inTextarea = tag === 'textarea';
+      const inInput = tag === 'input';
+      // Img2Img prompt: Enter = gen, Shift+Enter = xuống dòng.
+      if (id === 'i2iPrompt') {
+        if (e.shiftKey) return;
+        e.preventDefault();
+        if ($('btnImg2Img')) $('btnImg2Img').click();
+        return;
+      }
+      // Gen prompt va phan bo sung: Enter = gen, Shift+Enter = xuong dong.
+      if (id === 'prompt' || id === 'promptAddonVi') {
+        if (e.shiftKey) return;
+        e.preventDefault();
+        generateFromPromptArea();
+        return;
+      }
+      if (tag === 'button' || id === 'drop') return; // Enter trên nút = bấm nút đó
+      if (inTextarea && !(e.ctrlKey || e.metaKey)) return;
+      if (inInput && e.target && e.target.type && !['button','submit','checkbox','radio'].includes(e.target.type)) {
+        if (!(e.ctrlKey || e.metaKey)) return;
+      }
+      e.preventDefault();
+      if (activeTabIsI2i()) {
+        if ($('btnImg2Img')) $('btnImg2Img').click();
+      } else {
+        if ($('btnGenerate')) $('btnGenerate').click();
+      }
+    }
+    document.addEventListener('keydown', triggerEnterGenerate);
+
+    previewEl.addEventListener('keydown', (e) => {
+      if (!isPreviewNavTarget(e.target)) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        e.stopPropagation();
+        navigateHistory(-1);
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        e.stopPropagation();
+        navigateHistory(1);
+      }
+    });
+
+    // Preset controls
+    $('btnClearScenes').onclick = clearScenes;
+    $('sceneSearch').oninput = () => {
+      state.sceneSearchQuery = $('sceneSearch').value || '';
+      renderScenes();
+    };
+
+    // Nhớ trạng thái mở/đóng các khối thu gọn
+    document.querySelectorAll('details[data-remember]').forEach((d) => {
+      const key = 'cps_fold_' + d.id;
+      const saved = store.get(key);
+      if (saved !== null) d.open = saved === '1';
+      d.addEventListener('toggle', () => store.set(key, d.open ? '1' : '0'));
+    });
+
+    // Lock prefs
+    function saveNamPref() {
+      if ($('lockNam')) store.set('cps_lock_nam', $('lockNam').checked ? '1' : '0');
+      if ($('i2iLockNam') && $('lockNam')) $('i2iLockNam').checked = $('lockNam').checked;
+      updateAdvancedSummaries();
+    }
+    function saveI2iNamPref() {
+      if ($('i2iLockNam')) store.set('cps_lock_nam', $('i2iLockNam').checked ? '1' : '0');
+      if ($('lockNam') && $('i2iLockNam')) $('lockNam').checked = $('i2iLockNam').checked;
+      updateAdvancedSummaries();
+    }
+    if ($('lockNam')) $('lockNam').onchange = saveNamPref;
+    if ($('i2iLockNam')) $('i2iLockNam').onchange = saveI2iNamPref;
+    // Khoá nhân vật đã bỏ 06/12/2026: luôn tắt, bỏ qua giá trị cũ đã lưu.
+    $('lockCharacter').checked = false;
+    $('i2iLockCharacter').checked = false;
+    const namOn = store.get('cps_lock_nam') === '1';
+    if ($('lockNam')) $('lockNam').checked = namOn;
+    if ($('i2iLockNam')) $('i2iLockNam').checked = namOn;
+
+    setAspect(store.get('cps_aspect') || 'portrait');
+    setQwenEditMode(store.get('cps_qwen_edit_mode') || 'vae');
+    document.querySelectorAll('input[data-face-swap]').forEach((el) => {
+      el.addEventListener('change', () => setFaceSwap(el.checked));
+    });
+    setFaceSwap(faceSwapEnabled());
+    setTab(store.get('cps_tab') || 'gen');
+    renderFaceRef();
+    renderDenoise();
+    updateQueueUi();
+
+    (async function init() {
+      await refreshStatus();
+      try {
+        await loadStyles();
+      } catch (e) {
+        addNotice('err', 'Không tải được danh sách phong cách', [e.message]);
+      }
+
+      const bindRefBtns = (allId, clearId, twoId) => {
+        const a = $(allId), c = $(clearId), two = $(twoId);
+        if (a) a.onclick = () => { state.qwenRefs.forEach((r) => { r.enabled = true; }); renderQwenRefs(); };
+        if (c) c.onclick = () => { state.qwenRefs.forEach((r) => { r.enabled = false; }); renderQwenRefs(); };
+        if (two) two.onclick = () => {
+          const def = new Set(state.refDefaults);
+          state.qwenRefs.forEach((r) => { r.enabled = def.has(r.file); });
+          renderQwenRefs();
+        };
+      };
+      bindRefBtns('btnQwenRefsAllGen', 'btnQwenRefsClearGen', 'btnQwenRefsTwoGen');
+      bindRefBtns('btnQwenRefsAllI2i', 'btnQwenRefsClearI2i', 'btnQwenRefsTwoI2i');
+      await loadQwenRefs();
+      const anchorFile = $('viggleAnchorFile');
+      if (anchorFile) anchorFile.onchange = () => {
+        const file = anchorFile.files && anchorFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.viggleAnchorDataUrl = String(reader.result || '');
+          const label = $('viggleAnchorName');
+          if (label) label.textContent = file.name + ' · đã chọn';
+        };
+        reader.readAsDataURL(file);
+      };
+      const clearAnchor = () => {
+        state.viggleAnchorDataUrl = null;
+        if ($('viggleAnchorEnabled')) $('viggleAnchorEnabled').checked = false;
+        if (anchorFile) anchorFile.value = '';
+        const label = $('viggleAnchorName');
+        if (label) label.textContent = 'Đang tắt · mặc định chỉ tạo từ chữ';
+        updateAdvancedSummaries();
+      };
+      if ($('viggleAnchorClear')) $('viggleAnchorClear').onclick = clearAnchor;
+      const anchorI2iFile = $('viggleAnchorI2iFile');
+      if (anchorI2iFile) anchorI2iFile.onchange = () => {
+        const file = anchorI2iFile.files && anchorI2iFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.viggleAnchorI2iDataUrl = String(reader.result || '');
+          const label = $('viggleAnchorI2iName');
+          if (label) label.textContent = file.name + ' · đã chọn';
+        };
+        reader.readAsDataURL(file);
+      };
+      const clearAnchorI2i = () => {
+        state.viggleAnchorI2iDataUrl = null;
+        if ($('viggleAnchorI2iEnabled')) $('viggleAnchorI2iEnabled').checked = false;
+        if (anchorI2iFile) anchorI2iFile.value = '';
+        const label = $('viggleAnchorI2iName');
+        if (label) label.textContent = 'Mặc định tắt · ảnh nguồn Img2Img vẫn là ảnh chính';
+        updateAdvancedSummaries();
+      };
+      if ($('viggleAnchorI2iClear')) $('viggleAnchorI2iClear').onclick = clearAnchorI2i;
+      await loadCharacters();
+      try {
+        await loadScenes();
+      } catch (e) {
+        console.warn('scenes', e);
+      }
+      await loadHistory();
+      setInterval(refreshStatus, 8000);
+    })();
+  </script>
+</body>
+</html>

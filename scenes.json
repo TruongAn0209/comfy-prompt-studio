@@ -1,0 +1,275 @@
+{
+  "place_cafe": {
+    "label": "Quán cà phê",
+    "category": "Bối cảnh",
+    "desc": "Quán cà phê bên khung cửa sổ ngập nắng",
+    "prompt": "cafe interior, window seat, cup on table, cozy depth of field",
+    "prompt_vi": "quán cà phê, ngồi cạnh khung cửa sổ nhiều nắng, tách cà phê trên bàn"
+  },
+  "place_balcony": {
+    "label": "Ban công đêm",
+    "category": "Bối cảnh",
+    "desc": "Ban công về đêm, ánh đèn thành phố lung linh",
+    "prompt": "balcony at night, city lights bokeh, night breeze",
+    "prompt_vi": "ban công ban đêm, ánh đèn thành phố lấp lánh, gió nhẹ"
+  },
+  "place_office": {
+    "label": "Văn phòng làm việc",
+    "category": "Bối cảnh",
+    "desc": "Bàn làm việc hiện đại bên khung rèm cửa",
+    "prompt": "office interior, desk, blinds, afternoon light",
+    "prompt_vi": "văn phòng làm việc, bàn làm việc gọn gàng, ánh nắng xuyên qua rèm"
+  },
+  "place_car": {
+    "label": "Trong xe hơi",
+    "category": "Bối cảnh",
+    "desc": "Hàng ghế sau xe hơi êm ái, vệt đèn phố lướt qua",
+    "prompt": "inside car, back seat, night street lights through window",
+    "prompt_vi": "bên trong xe hơi, hàng ghế sau êm ái, vệt đèn đường ban đêm"
+  },
+  "place_kitchen": {
+    "label": "Gian bếp ấm cúng",
+    "category": "Bối cảnh",
+    "desc": "Gian bếp gia đình, ánh nắng sớm chan hòa",
+    "prompt": "home kitchen, countertop, morning light",
+    "prompt_vi": "gian bếp gia đình, quầy bếp hiện đại, ánh nắng sớm chan hòa"
+  },
+  "place_studio": {
+    "label": "Phòng chụp nghệ thuật",
+    "category": "Bối cảnh",
+    "desc": "Phòng chụp phông nền tối giản, ánh sáng chuẩn nét",
+    "prompt": "photo studio, softbox lighting, clean backdrop",
+    "prompt_vi": "phòng chụp ảnh nghệ thuật, ánh sáng dịu, phông nền sạch sẽ"
+  },
+  "pose_over_shoulder": {
+    "label": "Ngoảnh đầu nhìn lại",
+    "category": "Tư thế",
+    "desc": "Quay lưng lại, ngoảnh đầu mỉm cười qua bờ vai",
+    "prompt": "looking over shoulder, standing, back view with face turn",
+    "prompt_vi": "quay lưng lại máy ảnh, ngoảnh đầu mỉm cười qua bờ vai thon thả"
+  },
+  "pose_against_wall": {
+    "label": "Tựa lưng vào tường",
+    "category": "Tư thế",
+    "desc": "Dáng đứng tựa tường tự nhiên, quyến rũ",
+    "prompt": "leaning against wall, arched back",
+    "prompt_vi": "tựa lưng nhẹ vào bức tường, dáng đứng thư thái đầy sức hút"
+  },
+  "mood_shy": {
+    "label": "E ấp thẹn thùng",
+    "category": "Biểu cảm",
+    "desc": "Đôi má ửng hồng, nét mặt ngại ngùng đáng yêu",
+    "prompt": "shy smile, blushing cheeks, soft gaze",
+    "prompt_vi": "gương mặt e ấp thẹn thùng, đôi má hơi ửng hồng duyên dáng"
+  },
+  "place_rooftop": {
+    "label": "Sân thượng ngắm cảnh",
+    "category": "Bối cảnh",
+    "desc": "Sân thượng thoáng đãng, trọn vẹn cảnh đêm thành phố",
+    "prompt": "rooftop at night, city skyline bokeh, cool wind",
+    "prompt_vi": "sân thượng về đêm, gió lộng, toàn cảnh ánh đèn thành phố phía xa"
+  },
+  "cam_closeup": {
+    "label": "Cận cảnh chân dung",
+    "category": "Góc máy",
+    "desc": "Chụp cận cảnh chân dung, biểu cảm gương mặt sắc nét",
+    "prompt": "close-up portrait, detailed face, shallow depth of field",
+    "prompt_vi": "chụp cận cảnh chân dung, biểu cảm gương mặt sắc nét rõ ràng"
+  },
+  "cam_fullbody": {
+    "label": "Toàn thân đứng",
+    "category": "Góc máy",
+    "desc": "Chụp toàn thân từ đầu đến chân, trọn vẹn vóc dáng và trang phục",
+    "prompt": "full body shot, standing pose, head to toe",
+    "prompt_vi": "chụp toàn thân từ đầu đến chân, trọn vẹn vóc dáng và trang phục"
+  },
+  "cam_from_above": {
+    "label": "Góc nhìn từ trên cao",
+    "category": "Góc máy",
+    "desc": "Góc máy nhìn từ trên cao xuống bao quát độc đáo",
+    "prompt": "from above, high angle view",
+    "prompt_vi": "góc máy nhìn từ trên cao xuống, góc nhìn độc đáo"
+  },
+  "cam_low_angle": {
+    "label": "Góc máy từ dưới lên",
+    "category": "Góc máy",
+    "desc": "Góc máy đặt thấp hướng lên trên, tôn vóc dáng cao ráo",
+    "prompt": "low angle, looking up at subject",
+    "prompt_vi": "góc máy thấp hướng lên trên, tôn vóc dáng cao ráo thanh thoát"
+  },
+  "light_golden": {
+    "label": "Nắng vàng chiều tà",
+    "category": "Ánh sáng",
+    "desc": "Ánh nắng vàng ấm áp của buổi chiều tà, rực rỡ và lãng mạn",
+    "prompt": "golden hour light, warm sunlight, soft glow",
+    "prompt_vi": "ánh nắng vàng ấm áp của buổi chiều tà, rực rỡ và lãng mạn"
+  },
+  "light_neon": {
+    "label": "Ánh đèn đêm rực rỡ",
+    "category": "Ánh sáng",
+    "desc": "Ánh sáng đèn màu rực rỡ về đêm, phong cách điện ảnh",
+    "prompt": "neon lights, colorful night glow, cinematic",
+    "prompt_vi": "ánh sáng đèn màu rực rỡ về đêm, phong cách điện ảnh"
+  },
+  "light_window": {
+    "label": "Ánh sáng bên cửa sổ",
+    "category": "Ánh sáng",
+    "desc": "Ánh sáng tự nhiên dịu nhẹ từ cửa sổ bên hông, bóng đổ êm đềm",
+    "prompt": "soft natural window light from the side, gentle falloff, realistic soft shadows, quiet morning mood",
+    "prompt_vi": "ánh sáng tự nhiên dịu nhẹ từ cửa sổ bên hông, bóng đổ êm đềm"
+  },
+  "light_chiaroscuro": {
+    "label": "Tương phản sáng tối",
+    "category": "Ánh sáng",
+    "desc": "Nghệ thuật tương phản sáng tối kịch tính, chiều sâu cảm xúc",
+    "prompt": "dramatic chiaroscuro lighting, strong directional key light, deep controlled shadows, Rembrandt-style contrast",
+    "prompt_vi": "nghệ thuật tương phản sáng tối kịch tính, mảng tối sâu có chiều sâu cảm xúc"
+  },
+  "weather_mist": {
+    "label": "Sương sớm mơ màng",
+    "category": "Thời tiết",
+    "desc": "Màn sương mỏng buổi sớm mai, ánh sáng nhẹ nhàng êm dịu",
+    "prompt": "early morning mist, soft diffused light, hazy background, cool atmospheric perspective, tranquil mood",
+    "prompt_vi": "màn sương mỏng buổi sớm mai, ánh sáng lan tỏa nhẹ nhàng, êm đềm"
+  },
+  "weather_sunset": {
+    "label": "Hoàng hôn rực rỡ",
+    "category": "Thời tiết",
+    "desc": "Bầu trời hoàng hôn cam hồng ấm áp, ánh chiều tà thơ mộng",
+    "prompt": "sunset sky, warm orange and pink gradient, long soft shadows, golden backlight, dreamy atmosphere",
+    "prompt_vi": "bầu trời hoàng hôn nhuộm màu cam hồng ấm áp, ánh chiều tà thơ mộng"
+  },
+  "weather_overcast": {
+    "label": "Mây nhẹ mát trời",
+    "category": "Thời tiết",
+    "desc": "Bầu trời nhiều mây mát dịu, ánh sáng phân bổ đều tự nhiên",
+    "prompt": "overcast daylight, broad soft illumination, low-contrast natural colors, subtle realistic shadows",
+    "prompt_vi": "bầu trời nhiều mây mát dịu, ánh sáng phân bổ đều, màu sắc trung thực"
+  },
+  "camera_35mm": {
+    "label": "Ống kính 35mm đời thường",
+    "category": "Ống kính",
+    "desc": "Phối cảnh tự nhiên chân thực, lấy trọn người và bối cảnh",
+    "prompt": "35mm lens, environmental portrait, natural perspective, moderate depth of field, subject and setting both readable",
+    "prompt_vi": "ống kính 35mm chân thực, phối cảnh tự nhiên hài hòa giữa người và cảnh"
+  },
+  "camera_85mm": {
+    "label": "Ống kính 85mm xóa phông",
+    "category": "Ống kính",
+    "desc": "Chuyên chụp chân dung, xóa mờ hậu cảnh làm nổi bật chủ thể",
+    "prompt": "85mm portrait lens, flattering compression, shallow depth of field, creamy background bokeh, precise eye focus",
+    "prompt_vi": "ống kính chân dung 85mm, xóa mờ hậu cảnh mịn màng, làm nổi bật chủ thể"
+  },
+  "camera_pov": {
+    "label": "Góc nhìn người đối diện",
+    "category": "Ống kính",
+    "desc": "Góc nhìn thứ nhất ngang tầm mắt, tạo cảm giác gần gũi chân thực",
+    "prompt": "first-person POV composition, camera at eye level, natural interaction with the viewer, immersive framing",
+    "prompt_vi": "bố cục góc nhìn người đối diện, ngang tầm mắt, cảm giác tương tác chân thực"
+  },
+  "camera_over_shoulder": {
+    "label": "Góc nhìn qua bờ vai",
+    "category": "Ống kính",
+    "desc": "Khung hình chụp qua bờ vai tiền cảnh, tạo chiều sâu điện ảnh",
+    "prompt": "over-the-shoulder composition, foreground shoulder softly blurred, subject looking toward camera, layered cinematic depth",
+    "prompt_vi": "khung hình chụp qua vai mờ nhẹ, nhân vật nhìn về phía trước đầy chiều sâu"
+  },
+  "action_reading": {
+    "label": "Say sưa đọc sách",
+    "category": "Hành động",
+    "desc": "Ngồi đọc sách thư thái, nét mặt tập trung thanh tú",
+    "prompt": "reading a book, relaxed seated posture, focused gentle expression, hands naturally holding the pages, quiet atmosphere",
+    "prompt_vi": "ngồi thư thái đọc sách, nét mặt tập trung thanh tú, ngón tay nhẹ lật trang sách"
+  },
+  "action_coffee": {
+    "label": "Thưởng thức cà phê",
+    "category": "Hành động",
+    "desc": "Hai tay nâng tách cà phê ấm, làn khói mỏng bốc lên",
+    "prompt": "holding a warm coffee cup, natural candid gesture, rising steam, cozy everyday lifestyle photography",
+    "prompt_vi": "hai tay nâng tách cà phê ấm áp, làn khói mỏng bốc lên, phong thái thư thả"
+  },
+  "action_dancing": {
+    "label": "Chuyển động vũ điệu",
+    "category": "Hành động",
+    "desc": "Xoay người uyển chuyển, mái tóc và tà váy bồng bềnh",
+    "prompt": "gentle dance movement, flowing hair and fabric, expressive hands, dynamic candid pose, slight motion energy",
+    "prompt_vi": "động tác xoay người uyển chuyển, mái tóc và tà váy bồng bềnh theo nhịp điệu"
+  },
+  "style_editorial": {
+    "label": "Bìa tạp chí thời trang",
+    "category": "Phong cách",
+    "desc": "Phong cách bìa tạp chí thời trang cao cấp, tạo dáng tự tin",
+    "prompt": "high-end fashion editorial, confident styling, polished composition, premium magazine photography, refined color grading",
+    "prompt_vi": "phong cách bìa tạp chí thời trang cao cấp, tạo dáng tự tin đầy khí chất"
+  },
+  "style_filmstill": {
+    "label": "Thước phim điện ảnh",
+    "category": "Phong cách",
+    "desc": "Khung hình mang đậm chất điện ảnh, màu sắc có chiều sâu",
+    "prompt": "cinematic film still, narrative composition, subtle 35mm film grain, natural imperfect realism, movie color grading",
+    "prompt_vi": "khung hình mang đậm chất điện ảnh, màu sắc có chiều sâu và câu chuyện"
+  },
+  "style_monochrome": {
+    "label": "Nghệ thuật đen trắng",
+    "category": "Phong cách",
+    "desc": "Ảnh đen trắng nghệ thuật, tương phản cao, giàu tính điêu khắc",
+    "prompt": "fine-art monochrome photography, rich grayscale tones, sculpted light, elegant tonal contrast, timeless portrait mood",
+    "prompt_vi": "bức ảnh đen trắng nghệ thuật, sắc độ tương phản cao, giàu tính điêu khắc"
+  },
+  "outfit_mini_skirt_crop": {
+    "label": "Áo lửng & chân váy ngắn",
+    "category": "Trang phục",
+    "desc": "Áo lửng ôm khoe eo thon, phối cùng chân váy ngắn",
+    "prompt": "fitted crop top, high-waisted short mini skirt, clean waistline, coordinated modern streetwear, flattering silhouette",
+    "prompt_vi": "áo lửng ôm sát khoe eo thon, phối cùng chân váy ngắn cạp cao"
+  },
+  "outfit_short_dress": {
+    "label": "Váy ngắn dự tiệc",
+    "category": "Trang phục",
+    "desc": "Váy dạ tiệc ngắn sang trọng, chiết eo thon gọn",
+    "prompt": "short fitted cocktail dress, tailored waist, elegant neckline, refined fabric texture, sophisticated evening fashion",
+    "prompt_vi": "váy ngắn dự tiệc sang trọng, chiết eo thon gọn, cổ áo thanh lịch"
+  },
+  "outfit_leather_mini": {
+    "label": "Chân váy da cá tính",
+    "category": "Trang phục",
+    "desc": "Chân váy da đen ngắn ôm sát, chất da bóng nhẹ",
+    "prompt": "fitted black leather mini dress, short hemline, subtle glossy texture, structured seams, edgy editorial fashion",
+    "prompt_vi": "chân váy da đen ngắn ôm sát, chất da bóng nhẹ sành điệu"
+  },
+  "outfit_satin_slip": {
+    "label": "Váy lụa hai dây",
+    "category": "Trang phục",
+    "desc": "Váy lụa hai dây mỏng nhẹ, vải rủ mềm mại",
+    "prompt": "short fitted satin slip dress, delicate shoulder straps, soft draping, subtle sheen, elegant minimalist styling",
+    "prompt_vi": "váy lụa hai dây mỏng nhẹ, vải lụa rủ mềm ôm theo đường cong"
+  },
+  "outfit_denim_mini": {
+    "label": "Chân váy bò ngắn",
+    "category": "Trang phục",
+    "desc": "Chân váy bò ngắn cạp cao trẻ trung, năng động",
+    "prompt": "fitted denim mini skirt, short hemline, high waist, visible stitching, casual street fashion, clean styling",
+    "prompt_vi": "chân váy bò ngắn cạp cao trẻ trung, năng động đầy sức sống"
+  },
+  "outfit_tennis": {
+    "label": "Váy ngắn thể thao",
+    "category": "Trang phục",
+    "desc": "Váy thể thao xếp ly ngắn, trẻ trung khỏe khoắn",
+    "prompt": "fitted white tennis dress, short pleated skirt, sporty silhouette, breathable technical fabric, clean athletic styling",
+    "prompt_vi": "váy thể thao xếp ly ngắn, phong cách trẻ trung khỏe khoắn"
+  },
+  "outfit_office_mini": {
+    "label": "Váy công sở ngắn ôm",
+    "category": "Trang phục",
+    "desc": "Âu phục cách điệu tôn dáng thon thả hiện đại",
+    "prompt": "fitted blazer, tailored short pencil skirt, crisp blouse, structured office fashion, clean professional silhouette",
+    "prompt_vi": "áo khoác nhẹ cùng chân váy ngắn ôm dáng, phong cách công sở hiện đại"
+  },
+  "outfit_cheongsam_mini": {
+    "label": "Sườn xám cách tân",
+    "category": "Trang phục",
+    "desc": "Sườn xám ngắn ôm sát mang nét đẹp Á Đông hiện đại",
+    "prompt": "fitted modern mini cheongsam, short hemline, elegant mandarin collar, subtle brocade texture, refined East Asian fashion",
+    "prompt_vi": "sườn xám cách tân ngắn ôm sát, cổ tàu duyên dáng, nét đẹp Á Đông"
+  }
+}
